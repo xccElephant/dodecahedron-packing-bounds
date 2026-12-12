@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.o
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+!proof_s28_s5/logs/*.log
+!proof_s22/logs/*.log
+proof_s28_s5/certify_dod_s28_s5_tm3
+proof_s22/certify_dod_s22_tm3

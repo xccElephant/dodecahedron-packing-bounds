@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this preprint, exact rational certificates, or directed-rounding verifiers, please cite this work as below."
+type: software
+title: "A Certified SE(3) Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in R^3"
+version: 1.0.0
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/xccElephant/dodecahedron-packing-bounds"
+authors:
+  - family-names: Xiang
+    given-names: Chucheng
+    email: xcc2020@mail.ustc.edu.cn
+    orcid: "https://orcid.org/0009-0000-3310-5528"
+keywords:
+  - Hilbert's 18th problem
+  - congruent packing density
+  - regular dodecahedron
+  - Platonic solids
+  - Cohn-Elkies bound
+  - harmonic analysis on SE(3)
+  - icosahedral symmetry
+  - Stein's lemma
+  - Taylor models
+  - interval arithmetic
+  - computer-assisted proof

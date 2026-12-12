@@ -1,0 +1,774 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={A Certified SE(3) Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in R3},pdfauthor={Chucheng Xiang}]{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SE}{\mathrm{SE}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\phic}{\phi_{\mathrm{cong}}}
+\newcommand{\phit}{\phi_{\mathrm{trans}}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{A Certified \texorpdfstring{$\mathrm{SE}(3)$}{SE(3)} Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in \texorpdfstring{$\mathbb{R}^3$}{R3}}}
+
+\author{Chucheng Xiang\thanks{Email: \href{mailto:xcc2020@mail.ustc.edu.cn}{xcc2020@mail.ustc.edu.cn}; ORCID: \href{https://orcid.org/0009-0000-3310-5528}{0009-0000-3310-5528}.}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Determining the maximum congruent packing density $\phic(K)$ of a convex body $K\subset\R^3$ is a classical part of Hilbert's 18th problem. For the regular dodecahedron $D$, the best known lower bound is Betke and Henk's optimal lattice packing $(5+\sqrt{5})/8\approx 0.904508497$, while the published upper bound for arbitrary congruent packings has stood for seventeen years at Torquato and Jiao's (2009) inscribed-sphere bound $\phic(D)\le \frac{\vol(D)}{4\sqrt{2}}\approx 0.981162106$, derived by combining $D\supseteq B_1$ with Hales's Kepler theorem. Here we establish two independent, unconditional, machine-certified upper bounds via harmonic analysis on the Euclidean motion group $\SE(3)$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Main Theorem (Spin-$5$ certified bound, Theorem~\ref{thm:dod-main}):} Every congruent packing of regular dodecahedra in $\R^3$ (whether lattice, periodic, or aperiodic) satisfies
+\[
+\phic(D) \le 0.974382123,
+\]
+improving Torquato and Jiao's record by $0.006780$ and closing $8.84\%$ of the gap between the inscribed-sphere ceiling and the Betke--Henk lattice density.
+\item \textbf{Baseline Theorem (Scalar--vector certified bound, Theorem~\ref{thm:dod-base}):} Every congruent packing of regular dodecahedra in $\R^3$ satisfies
+\[
+\phic(D) \le 0.977732552,
+\]
+independently improving Torquato and Jiao's record by $0.003430$ ($4.47\%$ of the gap) using only scalar ($S_0$) and vector ($S_1$) basis fields.
+\end{enumerate}
+The centerpiece algebraic ingredient behind Theorem~\ref{thm:dod-main} is an explicit pure-$\Q$ reproducing kernel for the unique degree-$1$ icosahedral ($I_h=H_3$) spin-$5$ covariant $g^{(5)}_1:\R^3\to V_5$: defining $H_y(w):=\sum_{i=0}^5 (m_i\cdot y)(m_i\cdot w)^5 - \frac{6}{7}\|w\|^4(y\cdot w)$ from the six antipodal dodecahedral face normals $\{m_i\}_{i=0}^5$, we prove $\Delta_w H_y\equiv 0$ and derive
+\[
+\langle g^{(5)}_1(y),\,\pi_5(R)\,g^{(5)}_1(z)\rangle_{V_5} = \frac{175}{64}\sum_{i,j=0}^5 (m_i\cdot y)(m_j\cdot z)(m_i\cdot R m_j)^5 - \frac{75}{16}(y\cdot R z),
+\]
+with identically zero leakage into harmonics $\ell\neq 5$. Because all even powers $(m_i\cdot m_j)^{2r}=5^{-r}\in\Q$ are rational, the entire single-exponent ($\alpha=49/32$, $\sqrt{\alpha/2}=7/8$) Stein-separable contraction lies strictly in $\Q$ and adds zero new angular groups ($14$ angular groups total, degree $\le 22$ in $r$). We prove an exact $7{,}200$-fold fundamental-domain reduction onto the Coxeter chamber $\mathcal{C}_{I_h}$ and the $600$-cell quaternion Vorono\"i dodecahedron $V_I$, verify positive definiteness and exact $\Q(\sqrt{5})$ geometry ($\vol(D)^2=13000-5800\sqrt{5}$) via zero-dependency exact rational $LDL^T$ arithmetic, and certify global non-positivity over $[0,+\infty)$ with zero ULP gaps and zero FMA instructions using hardware \texttt{FE\_UPWARD} third-order Taylor models ($282{,}323{,}447$ nodes for Theorem~\ref{thm:dod-main} and $185{,}306{,}033$ nodes for Theorem~\ref{thm:dod-base}, compactified to $r=+\infty$ via $\tau=1/r$). We also discuss the higher-degree numerical potential ($\approx 0.937$) on dodecahedra and the two-point $\SE(3)$ Cohn--Elkies boundary ($\approx 0.8953$ vs.\ $0.893439$) on regular icosahedra.
+\end{abstract}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+In the third part of his 18th problem (1900) \cite{Hilbert1900}, Hilbert asked how densely congruent copies of a given polyhedron or sphere can be packed into three-dimensional Euclidean space $\R^3$. For congruent unit balls $B^3$, the Kepler conjecture $\phic(B^3)=\pi/\sqrt{18}\approx 0.740480490$ was proved by Hales \cite{Hales2005} and formally verified by the Flyspeck project \cite{Hales2017}. For the five Platonic solids, the cube tiles $\R^3$ with density~$1$, whereas the regular tetrahedron $T$, regular octahedron $O$, regular dodecahedron $D$, and regular icosahedron $I$ cannot tile $\R^3$, and their exact optimal congruent packing densities remain open.
+
+\begin{definition}[Congruent packing density]
+Let $K\subset\R^3$ be a compact convex body with nonempty interior and $\vol(K)>0$. A \emph{congruent packing} of $K$ in $\R^3$ is a collection $\mathcal{P}=\{x_a + R_a K\}_{a\in J}$ with $(x_a,R_a)\in\R^3\times\SO(3)$ whose interiors $\Int(x_a+R_a K)$ are pairwise disjoint. (For centrally symmetric bodies such as $D$, allowing improper isometries $\mathrm{O}(3)$ yields the same class of packings.) Setting $U(\mathcal{P}):=\bigcup_{a\in J}(x_a+R_a K)$ and $Q_L:=[-L,L]^3$, the upper packing density of $\mathcal{P}$ is
+\[
+\bar{\delta}(\mathcal{P}) := \limsup_{L\to\infty}\sup_{c\in\R^3}\frac{\vol\bigl((c+Q_L)\cap U(\mathcal{P})\bigr)}{\vol(Q_L)},
+\]
+and the maximum congruent packing density of $K$ is $\phic(K):=\sup_{\mathcal{P}}\bar{\delta}(\mathcal{P})$.
+\end{definition}
+
+\subsection{Historical Context and Prior Records}
+
+For the \textbf{regular dodecahedron} $D$, Betke and Henk \cite{BetkeHenk2000} determined the densest \emph{lattice} packing, achieving exact density
+\[
+\phi_{\mathrm{lat}}(D) = \frac{5+\sqrt{5}}{8} \approx 0.904508497,
+\]
+and subsequent numerical studies by Torquato and Jiao \cite{TorquatoJiao2009Nature,TorquatoJiao2009PRE} found no denser congruent packing, leading to the conjecture that $\phic(D)=(5+\sqrt{5})/8$. On the upper-bound side, because $D$ contains a unit inscribed ball $B_1\subset D$ of volume $\frac{4\pi}{3}$, any congruent packing of $D$ induces a congruent packing of $B_1$ with identical centers, so Hales's Kepler theorem immediately yields the inscribed-sphere upper bound recorded by Torquato and Jiao \cite{TorquatoJiao2009Nature,TorquatoJiao2009PRE}:
+\begin{equation}
+\label{eq:tj-bound}
+\phic(D) \le \frac{\vol(D)}{\vol(B_1)}\,\phic(B^3) = \frac{\vol(D)}{4\sqrt{2}} = 0.9811621059555\ldots \le 0.981162106.
+\end{equation}
+For seventeen years, \eqref{eq:tj-bound} has remained the sharpest published upper bound for arbitrary congruent packings of regular dodecahedra in $\R^3$. Importantly, the Fourier linear-programming bounds of Dostert, Guzm\'an, de~Oliveira~Filho, and Vallentin \cite{DGOV2017} (and related studies in \cite{Putz2016,Dostert2017}) apply strictly to \emph{translative} packings ($R_a=I$ fixed for all bodies), where rotations are forbidden.
+
+Building on the Fourier linear-programming method of Cohn and Elkies \cite{CohnElkies2003} for sphere packings, de~Oliveira~Filho and Vallentin \cite{dOV2018} formulated the non-abelian $\SE(n)$ Cohn--Elkies bound for congruent packings of convex bodies via harmonic analysis and semidefinite programming, demonstrating it on regular pentagons in $\R^2$. In our companion work \cite{Xiang2026Platonic}, we realized this $\SE(3)$ program rigorously for the first time on a three-dimensional Platonic solid, proving $\phic(O)\le 0.995449115$ for regular octahedra (alongside a multi-radius local bound $\phic(T)\le 1 - 8.42091720\times 10^{-10}$ for regular tetrahedra). For regular dodecahedra, however, the inscribed-sphere ceiling \eqref{eq:tj-bound} is already $0.981162106$---well below $1$---and beating it requires genuine non-spherical icosahedral ($I_h=H_3$) harmonic structure that captures the $5$-fold rotational frustration of pentagonal faces at contact.
+
+\subsection{Main Results}
+
+We establish two independent, unconditional, machine-certified theorems for arbitrary congruent packings of regular dodecahedra in $\R^3$.
+
+\begin{theorem}[Main Theorem: Spin-$5$ Certified $\SE(3)$ Bound for Regular Dodecahedra]
+\label{thm:dod-main}
+Every congruent packing $\mathcal{P}$ of regular dodecahedra $D\subset\R^3$ (whether lattice, periodic, or aperiodic) has upper packing density satisfying
+\[
+\phic(D) \le 0.974382123.
+\]
+This improves the Torquato--Jiao inscribed-sphere bound \eqref{eq:tj-bound} by $0.006780$ and closes $8.84\%$ of the gap between $0.981162106$ and the Betke--Henk lattice density $(5+\sqrt{5})/8\approx 0.904508497$.
+\end{theorem}
+
+\begin{theorem}[Baseline Theorem: Scalar--Vector Certified $\SE(3)$ Bound for Regular Dodecahedra]
+\label{thm:dod-base}
+Using only scalar ($S_0$) and vector ($S_1$) $I_h$-covariant basis fields, every congruent packing $\mathcal{P}$ of regular dodecahedra $D\subset\R^3$ satisfies
+\[
+\phic(D) \le 0.977732552,
+\]
+independently improving the Torquato--Jiao bound \eqref{eq:tj-bound} by $0.003430$ ($4.47\%$ of the gap to $(5+\sqrt{5})/8$).
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Status of rigorous congruent packing density bounds for the four non-tiling Platonic solids in $\R^3$.}
+\label{tab:platonic-overview}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Platonic solid & Best lower bound & Prior record UB & \textbf{Certified UB} & Method \\
+\midrule
+Regular tetrahedron $T$ & $4000/4671\approx 0.856348$ \cite{CEG2010} & $1-2.6\times 10^{-25}$ \cite{GEK2011} & $1-8.4209\times 10^{-10}$ \cite{Xiang2026Platonic} & Multi-radius local \\
+Regular octahedron $O$ & $18/19\approx 0.947368$ \cite{Minkowski1904} & $1-1.42\times 10^{-12}$ \cite{GEK2011} & $0.995449115$ \cite{Xiang2026Platonic} & $\SE(3)$ Stein ($S_0{+}S_1$) \\
+\textbf{Regular dodecahedron $D$} & $(5+\sqrt{5})/8\approx 0.904508$ \cite{BetkeHenk2000} & $0.981162106$ \cite{TorquatoJiao2009Nature} & $\mathbf{0.974382123}$ (\textbf{Thm.~\ref{thm:dod-main}}) & $\SE(3)$ Stein ($S_0{+}S_1{+}S_5$) \\
+Regular icosahedron $I$ & $0.836357$ \cite{BetkeHenk2000} & $0.893439343$ \cite{TorquatoJiao2009Nature} & $0.893439343$ (open) & Insphere + Kepler \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Key Technical Innovations and Organization}
+
+Four structural advances make Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base} both sharper than \eqref{eq:tj-bound} and certifiable in a few hours of commodity CPU time:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Pure-$\Q$ Spin-$5$ harmonic kernel (Theorem~\ref{thm:spin5-kernel}):} Although the dodecahedron's six antipodal face normals $\{m_k\}_{k=0}^5$ live in $\Q(\sqrt{5})/\sqrt{1+\varphi^2}$, we construct the unique degree-$1$ $I_h$-covariant spin-$5$ harmonic polynomial $H_y\in\mathcal{H}_5(\R^3)$ explicitly and prove that its reproducing kernel is a linear combination of $(m_i\cdot y)(m_j\cdot z)(m_i\cdot R m_j)^5$ and $y\cdot Rz$ with \emph{exact rational} coefficients $175/64$ and $-75/16$. Adding six radial spin-$5$ functions slashes the certified bound from $0.977732552$ to $0.974382123$ while adding \emph{zero} new angular groups ($14$ angular groups total, maximum angular power $m\le 6$).
+\item \textbf{Pure-$\Q$ Stein separability with exact $\Q(\sqrt{5})$ geometry:} All pairwise inner products satisfy $(m_i\cdot m_j)^{2r}=5^{-r}\in\Q$, so the Gram matrices, Fourier zero-mode vector, positive-definite certificates, and every folded polynomial coefficient lie strictly in $\Q$ (zero $\sqrt{5}$), while $\vol(D)^2 = 13000-5800\sqrt{5}$ and all irrational header constants are certified via pure integer inequalities.
+\item \textbf{Exact $7{,}200$-fold fundamental-domain reduction (Lemma~\ref{lem:fund-dom}):} Exploiting the full chirality-preserving symmetry group $G=\{(g_1,g_2)\in I_h\times I_h : \det(g_1 g_2)=+1\}$ reduces $\R^3\times\SO(3)$ to $[0,+\infty)\times\mathcal{C}_{I_h}\times V_I$, where $\mathcal{C}_{I_h}$ is the $H_3$ Coxeter chamber and $V_I$ is the $600$-cell quaternion Vorono\"i dodecahedron ($6.25\times$ smaller than the octahedral fundamental domain of \cite{Xiang2026Platonic}).
+\item \textbf{Zero-FMA \texttt{FE\_UPWARD} 6D Taylor-Model certification with compact infinite tail:} Using a single exact binary Gaussian parameter $s_\alpha=\sqrt{\alpha/2}=7/8$, we factor out $e^{-s_\alpha^2\|x\|^2}$, prune interior overlaps with a sound first-order Taylor-model (\texttt{TM1}) primal witness on the dilated body $K_\varepsilon=(1+\varepsilon)D$, and certify global non-positivity over $[0,+\infty)$ (compactified to $r=+\infty$ via $\tau=1/r$) with zero ULP gaps and zero FMA instructions.
+\end{enumerate}
+
+Section~\ref{sec:geom} establishes the exact $\Q(\sqrt{5})$ geometry and $I_h$ invariant identities of $D$. Section~\ref{sec:ce} proves the general multi-spin $\SE(3)$ Cohn--Elkies theorem with exact normalization. Section~\ref{sec:spin5} proves our centerpiece pure-$\Q$ spin-$5$ harmonic kernel theorem and constructs both exact rational certificates. Section~\ref{sec:sym} proves the $7{,}200$-fold fundamental-domain reduction. Section~\ref{sec:cert} details the exact rational checks, sound overlap pruning, and zero-FMA \texttt{FE\_UPWARD} 6D \texttt{TM3} slab certifications completing Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. Section~\ref{sec:discussion} discusses higher-degree dodecahedral bounds and the two-point $\SE(3)$ boundary on regular icosahedra. Appendix~\ref{app:repro} provides the reproducibility guide and artifact manifest.
+
+% =============================================================================
+\section{Exact \texorpdfstring{$\Q(\sqrt{5})$}{Q(sqrt(5))} Geometry of the Regular Dodecahedron}
+\label{sec:geom}
+% =============================================================================
+
+Let $\varphi := \frac{1+\sqrt{5}}{2}$ be the golden ratio, so $\varphi^2=\varphi+1$, $\varphi^{-1}=\frac{\sqrt{5}-1}{2}$, $\varphi^{-2}=\frac{3-\sqrt{5}}{2}$, and $1+\varphi^2 = \frac{5+\sqrt{5}}{2}$. Define the six antipodal unit icosahedral axes $m_0,\dots,m_5\in S^2$ by
+\begin{equation}
+\label{eq:m6-def}
+\begin{aligned}
+\{m_0,\dots,m_5\} := \frac{1}{\sqrt{1+\varphi^2}}
+\Bigl\{&(0,-1,-\varphi),\; (-1,-\varphi,0),\; (-\varphi,0,-1),\\
+       &(0,-1,\varphi),\; (-1,\varphi,0),\; (\varphi,0,-1)\Bigr\}.
+\end{aligned}
+\end{equation}
+The squared coordinate magnitudes satisfy
+\begin{equation}
+\label{eq:m6-qsqrt5}
+\frac{1}{1+\varphi^2} = \frac{5-\sqrt{5}}{10} = \frac{1}{2}-\frac{\sqrt{5}}{10}, \qquad
+\frac{\varphi^2}{1+\varphi^2} = \frac{5+\sqrt{5}}{10} = \frac{1}{2}+\frac{\sqrt{5}}{10},
+\end{equation}
+both lying in $\Q(\sqrt{5})$. We normalize the \textbf{unit-inradius regular dodecahedron} $D\subset\R^3$ as the intersection of the twelve unit-distance half-spaces perpendicular to $\{\pm m_k\}_{k=0}^5$:
+\begin{equation}
+\label{eq:D-def}
+D := \bigl\{y\in\R^3 : |m_k\cdot y| \le 1 \quad \text{for all } k\in\{0,\dots,5\}\bigr\}.
+\end{equation}
+By construction, $D$ is centrally symmetric ($-D=D$), contains the unit ball $B_1=\{y:\|y\|_2\le 1\}$ as its inscribed sphere ($r_{\mathrm{in}}(D)=1$), and has full symmetry group $I_h = H_3 \subset \mathrm{O}(3)$ of order $120$, with proper rotational subgroup $I\subset\SO(3)$ of order $60$.
+
+\begin{lemma}[Exact $\Q(\sqrt{5})$ metric invariants and spherical $5$-design identities]
+\label{lem:geom-qsqrt5}
+The six unit normals $\{m_k\}_{k=0}^5$ and the unit-inradius regular dodecahedron $D$ satisfy:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Pairwise Gram products:} For all $i,j\in\{0,\dots,5\}$, $m_i\cdot m_i = 1$ and $(m_i\cdot m_j)^2 = 1/5$ whenever $i\neq j$. In particular, for every integer $r\ge 1$,
+\begin{equation}
+\label{eq:gram-even}
+\sum_{i,j=0}^5 (m_i\cdot m_j)^{2r} = 6 + \frac{30}{5^r} \in \Q.
+\end{equation}
+\item \textbf{Spherical $5$-design and $I_h$ syzygies:} For every $w\in\R^3$, setting $I_6(w):=\sum_{k=0}^5(m_k\cdot w)^6$,
+\begin{align}
+\label{eq:s2-s4}
+\sum_{k=0}^5 (m_k\cdot w)^2 &= 2\|w\|^2, \qquad
+\sum_{k=0}^5 (m_k\cdot w)^4 = \frac{6}{5}\|w\|^4, \\
+\label{eq:s8-syz}
+\sum_{k=0}^5 (m_k\cdot w)^8 &= \frac{28}{15}\|w\|^2 I_6(w) - \frac{14}{15}\|w\|^8.
+\end{align}
+\item \textbf{Exact circumradius and volume in $\Q(\sqrt{5})$:} All $20$ vertices of $D$ have squared norm
+\[
+r_{\mathrm{out}}^2 = 15 - 6\sqrt{5}, \qquad
+\gamma := \frac{r_{\mathrm{out}}}{r_{\mathrm{in}}} = \sqrt{15-6\sqrt{5}} = 1.258408572365\ldots,
+\]
+so $2\gamma = 2.516817144730\ldots < 2.52$. The exact volume of $D$ satisfies
+\begin{equation}
+\label{eq:vol-exact}
+\vol(D)^2 = 13000 - 5800\sqrt{5} \in \Z[\sqrt{5}], \qquad \vol(D) = 5.550291028515436\ldots,
+\end{equation}
+and the rational constant $V_{\mathrm{hi}} := \frac{13875727571289}{2500000000000} = \frac{55502910285156}{10^{13}}$ strictly exceeds $\vol(D)$, certified in pure integer arithmetic by $V_{\mathrm{hi}}>0$, $13000 - V_{\mathrm{hi}}^2 > 0$, and $5\cdot 5800^2 > (13000 - V_{\mathrm{hi}}^2)^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For any two distinct unnormalized axes in \eqref{eq:m6-def}, pairs sharing a zero coordinate satisfy $(0,-1,-\varphi)\cdot(0,-1,\varphi)=1-\varphi^2=-\varphi$ (and cyclically), while pairs with distinct zero positions have dot product $\pm\varphi$. Hence every $i\neq j$ satisfies $(m_i\cdot m_j)^2 = \varphi^2/(1+\varphi^2)^2 = 1/(\varphi+\varphi^{-1})^2 = 1/5$. Summing over $6$ diagonal and $30$ off-diagonal pairs yields \eqref{eq:gram-even}.
+
+(2) By $I_h$-invariance, the space of $I_h$-invariant homogeneous polynomials on $\R^3$ is freely generated by $I_2(w)=\|w\|^2$, $I_6(w)$, and $I_{10}(w)=\sum_{k=0}^5(m_k\cdot w)^{10}$ (Coxeter degrees $2,6,10$, since $2\cdot 6\cdot 10 = 120 = |I_h|$). Hence $\sum_k (m_k\cdot w)^2 = c_2\|w\|^2$, $\sum_k(m_k\cdot w)^4 = c_4\|w\|^4$, and $\sum_k(m_k\cdot w)^8 = c_{8,1}\|w\|^2 I_6(w) + c_{8,0}\|w\|^8$ for unique constants. Evaluating at $w=e_1=(1,0,0)$ gives $\sum_k (m_k\cdot e_1)^2 = \frac{2(1+\varphi^2)}{1+\varphi^2}=2$, $\sum_k(m_k\cdot e_1)^4 = \frac{2(1+\varphi^4)}{(1+\varphi^2)^2} = \frac{6}{5}$, $I_6(e_1)=\frac{2(1+\varphi^6)}{(1+\varphi^2)^3}=\frac{4}{5}$, and $\sum_k(m_k\cdot e_1)^8 = \frac{2(1+\varphi^8)}{(1+\varphi^2)^4}=\frac{14}{25}$; evaluating at $w=m_0$ gives $I_6(m_0)=1+5\cdot 5^{-3}=\frac{26}{25}$ and $\sum_k(m_k\cdot m_0)^8 = 1+5\cdot 5^{-4}=\frac{126}{125}$. Solving the resulting $2\times 2$ rational linear system gives $c_{8,1}=28/15$ and $c_{8,0}=-14/15$, proving \eqref{eq:s2-s4}--\eqref{eq:s8-syz}.
+
+(3) For a regular dodecahedron of edge length $a$, standard elementary geometry gives inradius $r_{\mathrm{in}}=\frac{a}{2}\sqrt{\frac{25+11\sqrt{5}}{10}}$, circumradius $r_{\mathrm{out}}=\frac{a}{4}\sqrt{3}(1+\sqrt{5})$, and volume $\vol=\frac{15+7\sqrt{5}}{4}a^3$. Setting $r_{\mathrm{in}}=1$ yields $a^2 = \frac{40}{25+11\sqrt{5}} = 50 - 22\sqrt{5}$, whence
+\[
+r_{\mathrm{out}}^2 = \frac{3(6+2\sqrt{5})}{16}(50-22\sqrt{5}) = 15 - 6\sqrt{5},
+\]
+and
+\[
+\vol(D)^2 = \frac{(15+7\sqrt{5})^2}{16}\,a^6 = \frac{470+210\sqrt{5}}{16}(50-22\sqrt{5})^3 = 13000 - 5800\sqrt{5}.
+\]
+Finally, $V_{\mathrm{hi}}>\sqrt{13000-5800\sqrt{5}}$ holds if and only if $13000 - V_{\mathrm{hi}}^2 < 5800\sqrt{5}$, which for $13000-V_{\mathrm{hi}}^2>0$ is equivalent to $(13000-V_{\mathrm{hi}}^2)^2 < 5\cdot 5800^2$.
+\end{proof}
+
+As in \cite{Xiang2026Platonic}, to obtain strict interior margin on the non-convex contact boundary of $D$, we apply the $\SE(3)$ linear-programming bound to the slightly dilated dodecahedron
+\begin{equation}
+\label{eq:Keps-def}
+K_\varepsilon := (1+\varepsilon)D = \bigl\{y\in\R^3 : |m_k\cdot y| \le 1+\varepsilon \;\;\forall\, k\in\{0,\dots,5\}\bigr\},
+\qquad \vol(K_\varepsilon) = (1+\varepsilon)^3\vol(D),
+\end{equation}
+with $\varepsilon = 1/500$ for Theorem~\ref{thm:dod-main} and $\varepsilon = 3/2000$ for Theorem~\ref{thm:dod-base}. By scale invariance of packing density, $\phic(D)=\phic(K_\varepsilon)$.
+
+% =============================================================================
+\section{Multi-Spin \texorpdfstring{$\SE(3)$}{SE(3)} Cohn--Elkies Bound and Exact Normalization}
+\label{sec:ce}
+% =============================================================================
+
+We state and prove the $\SE(3)$ Cohn--Elkies upper bound directly for multi-spin positive-definite Gram kernels built from arbitrary irreducible representations $(\pi_\ell, V_\ell)$ of $\SO(3)$ (specifically $\ell\in\{0,1,5\}$ in this paper), valid for \emph{arbitrary} (not necessarily periodic or lattice) congruent packings.
+
+\begin{proposition}[Multi-spin $\SE(3)$ Cohn--Elkies bound]
+\label{prop:se3-ce}
+Let $\mathcal{L}\subset\Z_{\ge 0}$ be a finite set of spins containing $0$, and for each $\ell\in\mathcal{L}$ let $(\pi_\ell, V_\ell)$ be a real unitary (orthogonal) irreducible representation of $\SO(3)$ equipped with an $\SO(3)$-invariant inner product $\langle\cdot,\cdot\rangle_{V_\ell}$ (with $V_0=\R$, $\pi_0\equiv 1$). Fix $\alpha > 0$, and for each $\ell\in\mathcal{L}$ fix $m_\ell$ basis fields $\Phi^{(\ell)}_0,\dots,\Phi^{(\ell)}_{m_\ell-1}:\R^3\to V_\ell$ of the Gaussian-polynomial form
+\[
+\Phi^{(\ell)}_i(z) := p^{(\ell)}_i\!\bigl(\sqrt{2\alpha}\,z\bigr)\,e^{-\alpha\|z\|^2},
+\]
+where each $p^{(\ell)}_i:\R^3\to V_\ell$ is a polynomial. Let $W^{(\ell)}\in\R^{m_\ell\times m_\ell}$ ($\ell\in\mathcal{L}$) be symmetric positive semidefinite matrices, and define the pair kernel $f:\R^3\times\SO(3)\to\R$ by
+\begin{equation}
+\label{eq:f-def}
+f(x,R) := \sum_{\ell\in\mathcal{L}}\sum_{i,j=0}^{m_\ell-1} W^{(\ell)}_{ij} \int_{\R^3} \Bigl\langle \Phi^{(\ell)}_i(z),\; \pi_\ell(R)\,\Phi^{(\ell)}_j\!\bigl(R^T(z-x)\bigr) \Bigr\rangle_{V_\ell}\,dz.
+\end{equation}
+Set $\widehat{f}(0) := \sum_{i,j=0}^{m_0-1} W^{(0)}_{ij}\!\left(\int_{\R^3}\Phi^{(0)}_i\right)\!\left(\int_{\R^3}\Phi^{(0)}_j\right)$. Assume $\widehat{f}(0)>0$ and
+\begin{equation}
+\label{eq:f-nonpos}
+f(x,R) \le 0 \qquad \text{for every } (x,R)\in\R^3\times\SO(3) \text{ such that } \Int(K_\varepsilon)\cap\bigl(x+R\Int(K_\varepsilon)\bigr)=\emptyset.
+\end{equation}
+Then every congruent packing $\mathcal{P}$ of $K_\varepsilon$ in $\R^3$ satisfies
+\begin{equation}
+\label{eq:ce-ratio}
+\bar{\delta}(\mathcal{P}) \le \vol(K_\varepsilon)\,\frac{f(0,I)}{\widehat{f}(0)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Factor each $W^{(\ell)}\succeq 0$ as $W^{(\ell)} = \sum_r \lambda^{(\ell)}_r w^{(\ell)}_r (w^{(\ell)}_r)^T$ with $\lambda^{(\ell)}_r\ge 0$, and define $\Psi^{(\ell)}_r(z) := \sum_{i=0}^{m_\ell-1} (w^{(\ell)}_r)_i\,\Phi^{(\ell)}_i(z) \in L^2(\R^3,V_\ell)$. Let $\mathcal{P}=\{x_a+R_a K_\varepsilon\}_{a\in J}$ be any congruent packing. For any $c\in\R^3$ and $L>2\diam(K_\varepsilon)$, set $\mathcal{A}_L := \{a\in J : x_a\in c+Q_L\}$ with $N_L:=|\mathcal{A}_L|$, and form the superposed fields
+\[
+F^{(\ell)}_r(y) := \sum_{a\in\mathcal{A}_L} \pi_\ell(R_a)\,\Psi^{(\ell)}_r\!\bigl(R_a^T(y-x_a)\bigr).
+\]
+Consider the nonnegative energy functional
+\[
+\mathcal{E}_L := \sum_{\ell\in\mathcal{L}}\sum_r \lambda^{(\ell)}_r \int_{\R^3} \bigl\|F^{(\ell)}_r(y)\bigr\|_{V_\ell}^2\,dy \ge 0.
+\]
+Expanding the inner products and using orthogonality of $\pi_\ell(R_a)$ together with the change of variables $z = R_a^T(y-x_a)$ yields
+\[
+\mathcal{E}_L = \sum_{a,b\in\mathcal{A}_L} f\bigl(R_a^T(x_b-x_a),\, R_a^T R_b\bigr).
+\]
+For every $a\neq b$, pairwise interior disjointness of $x_a+R_a K_\varepsilon$ and $x_b+R_b K_\varepsilon$ implies $\Int(K_\varepsilon)\cap(R_a^T(x_b-x_a)+R_a^T R_b\Int(K_\varepsilon))=\emptyset$, so $f(R_a^T(x_b-x_a),R_a^T R_b)\le 0$ by \eqref{eq:f-nonpos}. Dropping all off-diagonal terms gives $\mathcal{E}_L \le N_L f(0,I)$.
+
+For the lower bound, drop every nonnegative $\ell\ge 1$ term and restrict the $\ell=0$ integrals to $\Omega_L := c + Q_{L+\sqrt{L}}$; by Cauchy--Schwarz,
+\[
+\mathcal{E}_L \ge \sum_r \lambda^{(0)}_r \int_{\Omega_L} \bigl|F^{(0)}_r(y)\bigr|^2\,dy \ge \frac{1}{\vol(\Omega_L)}\sum_r \lambda^{(0)}_r \left(\int_{\Omega_L} F^{(0)}_r(y)\,dy\right)^2.
+\]
+(Note that this matches the $\SE(3)$ Haar integral $\widehat{f}(0)=\int_{\R^3\times\SO(3)} f(x,R)\,dx\,dR$ since Peter--Weyl orthogonality gives $\int_{\SO(3)}\pi_\ell(R)\,dR=0$ for all $\ell\ge 1$.) Because every $\Psi^{(0)}_r(z)$ decays as $O(\mathrm{poly}(\|z\|)e^{-\alpha\|z\|^2})$ and $\dist(x_a,\R^3\setminus\Omega_L)\ge\sqrt{L}$ for all $a\in\mathcal{A}_L$, we have $\int_{\Omega_L} \Psi^{(0)}_r(R_a^T(y-x_a))\,dy = \int_{\R^3}\Psi^{(0)}_r + O(e^{-\frac{1}{2}\alpha L})$ uniformly in $a$ and $c$. Summing over $a\in\mathcal{A}_L$ gives
+\[
+N_L f(0,I) \ge \mathcal{E}_L \ge \frac{N_L^2}{\vol(\Omega_L)}\,\widehat{f}(0)\bigl(1 + O(e^{-\frac{1}{2}\alpha L})\bigr),
+\]
+uniformly in $c\in\R^3$. Since every body meeting $c+Q_L$ has center in $c+Q_{L+\diam(K_\varepsilon)}$ and $\vol(\Omega_L)/\vol(Q_L)\to 1$ as $L\to\infty$, taking $\sup_c$ and $\limsup_{L\to\infty}$ gives \eqref{eq:ce-ratio}.
+\end{proof}
+
+\paragraph{Exact Gaussian factorization and normalization.}
+Set the exact binary dyadic scale
+\begin{equation}
+\label{eq:sa-def}
+s_\alpha := \sqrt{\frac{\alpha}{2}} = \frac{7}{8} = 0.875, \qquad
+s_\alpha^2 = \frac{49}{64} = 0.765625, \qquad
+\alpha = 2 s_\alpha^2 = \frac{49}{32} = 1.53125.
+\end{equation}
+In \eqref{eq:f-def}, substitute $z = \frac{x}{2} + \frac{1}{\sqrt{2\alpha}}\,t$, so $\sqrt{2\alpha}\,z = t + u$ and $\sqrt{2\alpha}\,R^T(z-x) = R^T(t-u)$, where $u := s_\alpha x$ and $v := -s_\alpha R^T x$ satisfy $\|u\|=\|v\|=s_\alpha r$ with $r:=\|x\|_2$. Because $\alpha\|z\|^2 + \alpha\|z-x\|^2 = s_\alpha^2\|x\|^2 + \|t\|^2$ and $\int_{\R^3} e^{-\|t\|^2}\,dt = \pi^{3/2}$, the Gaussian expectation with respect to $T\sim\mathcal{N}(0,\frac{1}{2}I_3)$ gives
+\begin{equation}
+\label{eq:f-poly-factor}
+f(x,R) = \left(\frac{\pi}{2\alpha}\right)^{3/2} e^{-s_\alpha^2\|x\|^2}\,P(x,R),
+\end{equation}
+where $P(x,R)$ is the pure polynomial
+\begin{equation}
+\label{eq:P-def}
+P(x,R) := \sum_{\ell\in\mathcal{L}}\sum_{i,j=0}^{m_\ell-1} W^{(\ell)}_{ij}\, \E_{T\sim\mathcal{N}(0,\frac{1}{2}I_3)}\!\Bigl[\bigl\langle p^{(\ell)}_i(T+u),\; \pi_\ell(R)\,p^{(\ell)}_j\!\bigl(R^T(T-u)\bigr) \bigr\rangle_{V_\ell}\Bigr].
+\end{equation}
+In particular, $f(x,R)\le 0 \iff P(x,R)\le 0$, and $f(0,I) = (\frac{\pi}{2\alpha})^{3/2} \mathrm{f0\_num}$ where $\mathrm{f0\_num} := P(0,I) = \sum_{\ell} \mathrm{tr}(W^{(\ell)} G^{(\ell)})$ with Gram matrix $G^{(\ell)}_{ij} := \E_T[\langle p^{(\ell)}_i(T), p^{(\ell)}_j(T)\rangle_{V_\ell}]$. Similarly, for the scalar zero-mode integrals $\int_{\R^3} p^{(0)}_i(\sqrt{2\alpha}\,z)e^{-\alpha\|z\|^2}\,dz$, substituting $y=\sqrt{\alpha}\,z$ (so $\sqrt{2\alpha}\,z = \sqrt{2}\,y$ and $\sqrt{2}\,Y\sim\mathcal{N}(0,I_3)$) yields $\int_{\R^3}\Phi^{(0)}_i(z)\,dz = (\frac{\pi}{\alpha})^{3/2} v_{0,i}$, where $v_{0,i} := \E_{Z\sim\mathcal{N}(0,I_3)}[p^{(0)}_i(Z)]$. Thus $\widehat{f}(0) = (\frac{\pi}{\alpha})^3 \mathrm{lam\_den}$ with $\mathrm{lam\_den} := v_0^T W^{(0)} v_0$, and \eqref{eq:ce-ratio} becomes the exact rational-prefactor formula
+\begin{equation}
+\label{eq:ce-exact-formula}
+\phic(D) = \phic(K_\varepsilon) \le (1+\varepsilon)^3\,\vol(D)\,\frac{s_\alpha^3}{\pi^{3/2}}\,\frac{\mathrm{f0\_num}}{\mathrm{lam\_den}}.
+\end{equation}
+
+% =============================================================================
+\section{Centerpiece Theorem: Pure-\texorpdfstring{$\Q$}{Q} Icosahedral Spin-5 Harmonic Kernel and Stein-Separable Certificates}
+\label{sec:spin5}
+% =============================================================================
+
+By the Chevalley--Shephard--Todd theorem for $I_h=H_3$, scalar ($S_0$) and vector ($S_1$) $I_h$-covariant polynomials are generated over $\R[I_2,I_6,I_{10}]$ by $1$ (degree $0$) and $\nabla I_2, \nabla I_6, \nabla I_{10}$ (degrees $1,5,9$). While $S_0+S_1$ already beats \eqref{eq:tj-bound} (Theorem~\ref{thm:dod-base}), the twelve pentagonal faces of $D$ produce pronounced $5$-fold rotational twist contrast at face-to-face contact ($r\approx 2$). Representation-theoretically, the tensor product $V_1\otimes V_5 = V_4\oplus V_5\oplus V_6$ contains the unique $I_h$-invariant line $V_6^{I_h}$, so by Frobenius reciprocity there exists a \emph{unique} (up to scale) degree-$1$ $I_h$-equivariant map $g^{(5)}_1:\R^3\to V_5$. We now construct $g^{(5)}_1$ explicitly as a harmonic polynomial of degree $5$ and prove that its reproducing kernel is purely rational and Stein-separable.
+
+\begin{theorem}[Pure-$\Q$ $I_h$-equivariant Spin-$5$ harmonic kernel]
+\label{thm:spin5-kernel}
+Let $\mathcal{H}_5(\R^3) := \{h\in\Sym^5(\R^3) : \Delta h = 0\}$ denote the $11$-dimensional irreducible $\SO(3)$-representation $V_5$ acting by $(\pi_5(R)h)(w):=h(R^T w)$, equipped with the $\SO(3)$-invariant Bombieri inner product $\langle f,g\rangle_B := \frac{1}{5!}f(\partial)g$. For each $y\in\R^3$, define
+\begin{equation}
+\label{eq:Hy-def}
+P_y(w) := \sum_{i=0}^5 (m_i\cdot y)(m_i\cdot w)^5, \qquad
+H_y(w) := P_y(w) - \frac{6}{7}\|w\|^4(y\cdot w).
+\end{equation}
+Then:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Exact harmonicity (zero non-$\ell=5$ leakage):} $\Delta_w H_y(w)\equiv 0$ for every $y\in\R^3$, so $H_y\in\mathcal{H}_5(\R^3)$ has identically zero components in all harmonics $\ell\neq 5$.
+\item \textbf{Full $I_h$-equivariance:} $H_{gy}(w) = H_y(g^T w)$ for every $g\in I_h$ (including improper reflections), and $H_y$ is invariant under arbitrary sign flips $m_i\mapsto -m_i$.
+\item \textbf{Exact pure-$\Q$ reproducing kernel:} Normalizing $g^{(5)}_1(y) := \frac{5\sqrt{7}}{8}\,H_y \in V_5$ yields an $I_h$-equivariant isometric embedding $\langle g^{(5)}_1(y),g^{(5)}_1(z)\rangle_{V_5} = y\cdot z$ whose $\SO(3)$-twisted inner product satisfies, for all $y,z\in\R^3$ and $R\in\SO(3)$,
+\begin{equation}
+\label{eq:spin5-kernel}
+\bigl\langle g^{(5)}_1(y),\; \pi_5(R)\,g^{(5)}_1(z) \bigr\rangle_{V_5}
+= \frac{175}{64}\sum_{i,j=0}^5 (m_i\cdot y)(m_j\cdot z)(m_i\cdot R m_j)^5 - \frac{75}{16}(y\cdot R z).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $\|m_i\|=1$, differentiating $(m_i\cdot w)^5$ twice gives $\Delta_w (m_i\cdot w)^5 = 20(m_i\cdot w)^3$. Using the spherical $5$-design identity $\sum_{i=0}^5(m_i\cdot w)^4 = \frac{6}{5}\|w\|^4$ from \eqref{eq:s2-s4}, we obtain
+\[
+\Delta_w P_y(w) = 20\sum_{i=0}^5 (m_i\cdot y)(m_i\cdot w)^3
+= 5\,(y\cdot\nabla_w)\!\left(\sum_{i=0}^5 (m_i\cdot w)^4\right)
+= 6\,(y\cdot\nabla_w)\|w\|^4
+= 24\,\|w\|^2(y\cdot w).
+\]
+On the other hand, in $\R^3$ the radial-harmonic identity $\Delta(\|w\|^{2k}h_\ell)=2k(2k+2\ell+1)\|w\|^{2k-2}h_\ell$ applied to $k=2$, $\ell=1$, $h_1(w)=y\cdot w$ yields
+\[
+\Delta_w\bigl(\|w\|^4(y\cdot w)\bigr) = 2\cdot 2\cdot(4+2+1)\,\|w\|^2(y\cdot w) = 28\,\|w\|^2(y\cdot w).
+\]
+Therefore $\Delta_w H_y(w) = (24 - \frac{6}{7}\cdot 28)\|w\|^2(y\cdot w) \equiv 0$, proving $H_y\in\mathcal{H}_5(\R^3)$.
+
+(2) Every $g\in I_h$ is orthogonal and permutes $\{\pm m_i\}_{i=0}^5$. Since each summand $(m_i\cdot y)(m_i\cdot w)^5$ has even total degree $6$ in $m_i$, it is unchanged by $m_i\mapsto -m_i$, so $P_{gy}(w) = \sum_i (g^T m_i\cdot y)(g^T m_i\cdot g^T w)^5 = P_y(g^T w)$, and $\|w\|^4(gy\cdot w)=\|g^T w\|^4(y\cdot g^T w)$, giving $H_{gy}(w)=H_y(g^T w)$.
+
+(3) Under the Bombieri inner product $\langle f,g\rangle_B=\frac{1}{5!}f(\partial)g$, each linear power satisfies $\langle (a\cdot w)^5, (b\cdot w)^5\rangle_B = \frac{1}{5!}(a\cdot\partial)^5 (b\cdot w)^5 = (a\cdot b)^5$. Because $(\pi_5(R)P_z)(w)=P_z(R^T w)=\sum_j(m_j\cdot z)(R m_j\cdot w)^5$, bilinearity gives
+\[
+\langle P_y, \pi_5(R) P_z \rangle_B = \sum_{i,j=0}^5 (m_i\cdot y)(m_j\cdot z)(m_i\cdot R m_j)^5.
+\]
+Next, because $\Delta H_y\equiv 0$ and $\pi_5(R)$ commutes with $\Delta$, for any $v\in\R^3$ we have
+\[
+\bigl\langle H_y,\, \|w\|^4(v\cdot w)\bigr\rangle_B = \frac{1}{5!}(v\cdot\partial)\Delta^2 H_y = 0,
+\]
+and likewise $\langle \|w\|^4(y\cdot w), \pi_5(R) H_z\rangle_B = 0$. Furthermore, $\Delta^2(\|w\|^4(v\cdot w)) = 28\,\Delta(\|w\|^2(v\cdot w)) = 28\cdot 10\,(v\cdot w) = 280\,(v\cdot w)$, so
+\[
+\bigl\langle \|w\|^4(y\cdot w),\, \|w\|^4(v\cdot w)\bigr\rangle_B = \frac{1}{120}(y\cdot\partial)\bigl(280(v\cdot w)\bigr) = \frac{7}{3}(y\cdot v).
+\]
+Expanding $P_y = H_y + \frac{6}{7}\|w\|^4(y\cdot w)$ and $\pi_5(R)P_z = \pi_5(R)H_z + \frac{6}{7}\|w\|^4(Rz\cdot w)$ by orthogonality yields
+\[
+\langle H_y, \pi_5(R) H_z\rangle_B
+= \langle P_y, \pi_5(R) P_z\rangle_B - \left(\frac{6}{7}\right)^2\frac{7}{3}(y\cdot Rz)
+= \sum_{i,j=0}^5 (m_i\cdot y)(m_j\cdot z)(m_i\cdot R m_j)^5 - \frac{12}{7}(y\cdot Rz).
+\]
+To normalize, evaluate at $R=I$ and $y=z$: using $(m_i\cdot m_j)^4 = 1/25$ for $i\neq j$, $(m_i\cdot m_i)^5=1$, and $\sum_i (m_i\cdot y)m_i = 2y$ (the gradient of \eqref{eq:s2-s4}),
+\begin{align*}
+\sum_{i,j=0}^5 (m_i\cdot y)(m_j\cdot y)(m_i\cdot m_j)^5
+&= \frac{24}{25}\sum_{i=0}^5 (m_i\cdot y)^2 + \frac{1}{25}\Bigl\|\sum_{i=0}^5 (m_i\cdot y)m_i\Bigr\|^2 \\
+&= \frac{24}{25}\cdot 2\|y\|^2 + \frac{1}{25}\cdot 4\|y\|^2 = \frac{52}{25}\|y\|^2.
+\end{align*}
+Hence $\langle H_y, H_y\rangle_B = (\frac{52}{25} - \frac{12}{7})\|y\|^2 = \frac{64}{175}\|y\|^2$. Multiplying by $\frac{175}{64}$ gives $\langle g^{(5)}_1(y),g^{(5)}_1(z)\rangle_B = y\cdot z$ and $\frac{175}{64}\cdot\frac{12}{7}=\frac{75}{16}$, establishing \eqref{eq:spin5-kernel}.
+\end{proof}
+
+\subsection{Basis Specification and Pure-\texorpdfstring{$\Q$}{Q} Stein-Separable Contraction}
+
+Our two certified models share the identical scalar ($S_0$, $9$ functions) and vector ($S_1$, $13$ functions) bases, parameterized in normalized coordinates $w = \sqrt{2\alpha}\,z$, with Theorem~\ref{thm:dod-main} adjoining a $6$-function radial spin-$5$ block ($S_{5,\mathrm{rad}}$):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Scalar basis $S_0$ ($9$ functions, degree $\le 10$):} $p^{(0)}_{(a,m)}(w) = \|w\|^{2a} I_m(w)$ (with $I_0\equiv 1$, $I_6(w)=\sum_{k=0}^5 (m_k\cdot w)^6$) for
+\[
+(a,m)\in \bigl\{(0,0),(1,0),(2,0),(3,0),(4,0),(5,0),(0,6),(1,6),(2,6)\bigr\}.
+\]
+\item \textbf{Vector basis $S_1$ ($13$ functions, degree $\le 11$):} Two $I_h$-equivariant families, $\vec{q}_{(g,a,m)}(w) := \|w\|^{2a}\sum_{k=0}^5 (m_k\cdot w)^m m_k$ and $\vec{q}_{(eg1,a,m)}(w) := \|w\|^{2a} I_m(w)\,w$, for
+\begin{align*}
+(a,m)&\in\{(0,1),(1,1),(2,1),(3,1),(4,1),(5,1),(0,5),(1,5),(2,5),(3,5)\} \quad (\text{type } g),\\
+(a,m)&\in\{(0,6),(1,6),(2,6)\} \quad (\text{type } eg1).
+\end{align*}
+(Note that $\vec{q}_{(g,a,1)}(w) = 2\|w\|^{2a}w$ by \eqref{eq:s2-s4}.)
+\item \textbf{Radial Spin-$5$ basis $S_{5,\mathrm{rad}}$ ($6$ functions, degree $\le 11$, Theorem~\ref{thm:dod-main} only):}
+\[
+p^{(5)}_a(w) := \|w\|^{2a}\, g^{(5)}_1(w) \in V_5, \qquad a\in\{0,1,2,3,4,5\}.
+\]
+\end{itemize}
+Because the maximum degree of $S_1$ and $S_{5,\mathrm{rad}}$ ($11$) strictly exceeds that of $S_0$ ($10$), the highest radial degree $22$ in $P(x,R)$ receives negative contributions from $R^T(T-u)$ at $r\to\infty$, enabling strict asymptotic negativity for all orientations $R\in\SO(3)$.
+
+To contract \eqref{eq:P-def} symbolically, write $y = T+u$, $z = R^T(T-u)$, $v = -R^T u$, so $y\cdot Rz = \|T\|^2 - \|u\|^2$. Every pair of basis functions in $S_0$, $S_1$, or $S_{5,\mathrm{rad}}$ (via Theorem~\ref{thm:spin5-kernel}) produces a rational linear combination of expectations of the form
+\begin{multline*}
+\E_{T\sim\mathcal{N}(0,\frac{1}{2}I_3)}\!\Biggl[\sum_{i,j=0}^5 \|u\|^{2k_s}\,(m_i\cdot u)^p (m_j\cdot v)^q (m_i\cdot R m_j)^d \\
+\times (T\cdot u)^{a_{tu}} \|T\|^{2b_{t2}} \bigl(m_i\cdot(T+u)\bigr)^m \bigl(m_j\cdot(R^T T + v)\bigr)^n\Biggr].
+\end{multline*}
+Applying Stein's Gaussian integration-by-parts identity $\E[T_k h(T)] = \frac{1}{2}\E[\partial_{T_k}h(T)]$ \cite{Stein1972} recursively eliminates $a_{tu}$ and $b_{t2}$, after which the residual correlated 1D Gaussian expectation $\E[(m_i\cdot T + \mu)^m(R m_j\cdot T + \nu)^n]$ expands in closed rational form via Hermite derivatives and powers of $m_i\cdot R m_j$. Finally, substituting \eqref{eq:s2-s4}--\eqref{eq:s8-syz} folds all $d=0$, $(d=1, \min(p,q)=1)$, $(d=2, \min(p,q)=0)$, and $(d=4, \min(p,q)=0)$ contractions into radial and $I_6$ terms.
+
+Critically, \textbf{zero} irrational $\sqrt{5}$ factors ever enter this contraction: all Gram entries \eqref{eq:gram-even}, all Stein coefficients, and all folded coefficients are pure rationals in $\Q$. Moreover, the Spin-$5$ term $(m_i\cdot y)(m_j\cdot z)(m_i\cdot R m_j)^5$ starts at $m=n=1$ and $d=5$, so its Stein reduction produces only $(p,q,d)\in\{(1,1,5),(0,0,6)\}$ plus pure-radial contractions---\textbf{both already present in $S_0+S_1$}. Consequently, both Theorem~\ref{thm:dod-main} and Theorem~\ref{thm:dod-base} fold identically into the same compact $14$-angular-group representation of total degree $\le 22$ in $r$:
+\begin{equation}
+\label{eq:P-folded}
+\begin{aligned}
+P(x,R) &= \sum_{k=0}^{11} c^{\mathrm{rad}}_k s^k
++ \bigl(\hat{I}_6(\hat{u})+\hat{I}_6(\hat{v})\bigr)\sum_{k=3}^{11} c^{(I_6)}_k s^k
++ \hat{I}_6(\hat{u})\hat{I}_6(\hat{v})\sum_{k=6}^{11} c^{(6,6)}_k s^k \\
+&\quad + \sum_{(p,q,d)\in\mathcal{G}_{12}} \Bigl(\sum_{k=k_{\min}}^{k_{\max}} c^{(p,q,d)}_k s^k\Bigr) \widehat{M}_{p,q,d}(\hat{u},\hat{v},R),
+\end{aligned}
+\end{equation}
+where $s := s_\alpha^2 r^2 = \frac{49}{64}r^2$, $\hat{u}=x/r$, $\hat{v}=-R^T\hat{u}$, $\hat{I}_6(\hat{w})=\sum_{k=0}^5 (m_k\cdot\hat{w})^6$, and for each of the $12$ canonical Stein triples
+\begin{align*}
+\mathcal{G}_{12} := \bigl\{&(0,0,6),(1,1,3),(1,1,5),(1,3,3),(2,2,2),(2,2,4),\\
+                           &(2,4,2),(3,3,1),(3,3,3),(3,5,1),(4,4,2),(5,5,1)\bigr\},
+\end{align*}
+we define the symmetric normalized invariant (doubling off-diagonal pairs $p<q$)
+\[
+\widehat{M}_{p,q,d}(\hat{u},\hat{v},R) :=
+\begin{cases}
+\displaystyle\sum_{i,j=0}^5 (m_i\cdot\hat{u})^p (m_j\cdot\hat{v})^p (m_i\cdot R m_j)^d, & p=q,\\[10pt]
+\displaystyle\sum_{i,j=0}^5 \Bigl[(m_i\cdot\hat{u})^p (m_j\cdot\hat{v})^q + (m_i\cdot\hat{u})^q (m_j\cdot\hat{v})^p\Bigr](m_i\cdot R m_j)^d, & p<q.
+\end{cases}
+\]
+Observe that \textbf{every} triple $(p,q,d)\in\mathcal{G}_{12}$ satisfies the parity condition $p\equiv q\equiv d\pmod 2$, so every summand has even total degree in $m_i$ and in $m_j$.
+
+% =============================================================================
+\section{Analytic Proof of the \texorpdfstring{$7{,}200$}{7,200}-Fold Fundamental Domain Reduction}
+\label{sec:sym}
+% =============================================================================
+
+Define the chirality-preserving symmetry group of order $120\times 60 = 7{,}200$:
+\[
+G := \bigl\{(g_1,g_2)\in I_h\times I_h : \det(g_1 g_2) = +1\bigr\},
+\]
+acting on $\R^3\times\SO(3)$ by $(g_1,g_2)\cdot(x,R) := (g_1 x,\, g_1 R g_2^T)$.
+
+\begin{lemma}[Exact $7{,}200$-fold fundamental-domain reduction $\mathcal{C}_{I_h}\times V_I$]
+\label{lem:fund-dom}
+For every $(x,R)\in\R^3\times\SO(3)$ with $r=\|x\|_2>0$, there exists $(g_1,g_2)\in G$ such that $(x',R') := (g_1 x,\, g_1 R g_2^T)\in\R^3\times\SO(3)$ satisfies:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Strict invariance:} $P(x',R')=P(x,R)$ and $\Int(K_\varepsilon)\cap(x'+R'\Int(K_\varepsilon))=\emptyset \iff \Int(K_\varepsilon)\cap(x+R\Int(K_\varepsilon))=\emptyset$.
+\item \textbf{$H_3$ Coxeter chamber $\mathcal{C}_{I_h}$:} $x' = r\,(a,b,1)/\sqrt{1+a^2+b^2}$ with
+\begin{equation}
+\label{eq:coxeter-chamber}
+a \ge 0, \qquad b \ge 0, \qquad \varphi a + b \le \varphi^{-1},
+\end{equation}
+which forces $0\le a\le\varphi^{-2}\approx 0.381966 < A_{\max,\mathrm{hi}}:=0.381967$ and $0\le b\le\varphi^{-1}\approx 0.618034 < B_{\max,\mathrm{hi}}:=0.618035$.
+\item \textbf{$600$-cell quaternion Vorono\"i dodecahedron $V_I$:} $R'=R(t)$ is given by the Cayley--Rodrigues parametrization
+\[
+R(t) = \frac{1}{1+t_1^2+t_2^2+t_3^2}
+\begin{pmatrix}
+1+t_1^2-t_2^2-t_3^2 & 2(t_1 t_2 - t_3) & 2(t_1 t_3 + t_2) \\
+2(t_1 t_2 + t_3) & 1-t_1^2+t_2^2-t_3^2 & 2(t_2 t_3 - t_1) \\
+2(t_1 t_3 - t_2) & 2(t_2 t_3 + t_1) & 1-t_1^2-t_2^2+t_3^2
+\end{pmatrix}
+\]
+with $t=(t_1,t_2,t_3)$ inside the regular dodecahedron
+\begin{equation}
+\label{eq:VI-def}
+V_I := \Bigl\{t\in\R^3 : |m_k\cdot t| \le \tan\!\frac{\pi}{10} = \sqrt{1 - \frac{2}{\sqrt{5}}} \quad \forall\, k\in\{0,\dots,5\}\Bigr\},
+\end{equation}
+which satisfies $\max_{t\in V_I}|t_i| = \varphi^{-2} = \frac{3-\sqrt{5}}{2} < T_{I,\mathrm{hi}}:=0.381967$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\det(g_1 g_2)=+1$ and $g_1,g_2\in\mathrm{O}(3)$, $R'=g_1 R g_2^T\in\SO(3)$. Because $g_1 K_\varepsilon = g_2 K_\varepsilon = K_\varepsilon$, the orthogonal map $g_1$ sends $\Int(K_\varepsilon)\cap(x+R\Int(K_\varepsilon))$ bijectively onto $\Int(K_\varepsilon)\cap(x'+R'\Int(K_\varepsilon))$. For $P$, note $\hat{u}' = g_1\hat{u}$, $\hat{v}' = -R'^T\hat{u}' = -g_2 R^T\hat{u} = g_2\hat{v}$, and $m_i\cdot R' m_j = (g_1^T m_i)\cdot R(g_2^T m_j)$. Since $g_1^T, g_2^T\in I_h$ permute $\{\pm m_k\}_{k=0}^5$ and every term in \eqref{eq:P-folded} has even degree in each $m_i$ and each $m_j$ ($p\equiv q\equiv d\pmod 2$), every invariant $\hat{I}_6(\hat{u})$, $\hat{I}_6(\hat{v})$, and $\widehat{M}_{p,q,d}(\hat{u},\hat{v},R)$ is preserved identically, so $P(x',R')=P(x,R)$.
+
+(2) Consider the three unit root normals $\alpha_1=(1,0,0)$, $\alpha_2=(0,1,0)$, and $\alpha_3=(-\frac{\varphi}{2},-\frac{1}{2},\frac{\varphi^{-1}}{2})$ (note $\|\alpha_3\|^2 = \frac{1}{4}(\varphi^2+1+\varphi^{-2}) = 1$). Their pairwise inner products are $\alpha_1\cdot\alpha_2 = 0 = -\cos\frac{\pi}{2}$, $\alpha_2\cdot\alpha_3 = -\frac{1}{2} = -\cos\frac{\pi}{3}$, and $\alpha_1\cdot\alpha_3 = -\frac{\varphi}{2} = -\cos\frac{\pi}{5}$. The reflections across $\alpha_1^\perp,\alpha_2^\perp,\alpha_3^\perp$ permute $\{\pm m_k\}_{k=0}^5$ and therefore generate the Coxeter reflection group $H_3 = I_h$ of order $120$. By standard Coxeter theory, the closed chamber
+\begin{align*}
+\mathcal{C}_{I_h} &:= \bigl\{w\in S^2 : \alpha_1\cdot w\ge 0,\;\alpha_2\cdot w\ge 0,\;\alpha_3\cdot w\ge 0\bigr\} \\
+&= \bigl\{w\in S^2 : w_1\ge 0,\;w_2\ge 0,\;\varphi w_1 + w_2 \le \varphi^{-1} w_3\bigr\}
+\end{align*}
+(spherical area $\frac{\pi}{2}+\frac{\pi}{3}+\frac{\pi}{5}-\pi = \frac{4\pi}{120}$) is an exact fundamental domain for $I_h$ on $S^2$. Because $\varphi w_1+w_2\ge 0$ and $\|w\|=1$, every $w\in\mathcal{C}_{I_h}$ has $w_3>0$ strictly, so setting $a=w_1/w_3$, $b=w_2/w_3$ yields \eqref{eq:coxeter-chamber} with $0\le a\le \varphi^{-2}$ and $0\le b\le \varphi^{-1}$. Pick $g_1\in I_h$ sending $\hat{u}\in\mathcal{C}_{I_h}$.
+
+(3) Set $g_s := I$ if $\det(g_1)=+1$ and $g_s := -I$ if $\det(g_1)=-1$; both lie in $I_h$ and satisfy $\det(g_1 g_s)=+1$, so $R_1 := g_1 R g_s^T \in \SO(3)$. Lift $R_1$ to a unit quaternion $q\in S^3$ and consider the $120$-element binary icosahedral group $2I\subset S^3$ (the double cover of $I\subset\SO(3)$ and vertex set of the regular $600$-cell). Choose $h\in 2I$ maximizing the inner product $q'_0 := q\cdot h$ (so $q':=qh^{-1}$ lies in the spherical Vorono\"i cell of $1=(1,0,0,0)$ in $2I$). The $12$ nearest neighbors of $1$ in $2I$ are the $\pm 2\pi/5$ rotations around the six icosahedral axes:
+\[
+h_k^\pm = \Bigl(\cos\frac{\pi}{5},\;\pm\sin\frac{\pi}{5}\,m_k\Bigr), \qquad k\in\{0,\dots,5\}.
+\]
+The Vorono\"i inequalities $q'\cdot 1 \ge q'\cdot h_k^\pm$ read $q'_0(1-\cos\frac{\pi}{5}) \ge \pm \sin\frac{\pi}{5}(m_k\cdot q'_{\mathrm{vec}})$, which with $q'_0>0$ and $t := q'_{\mathrm{vec}}/q'_0$ become
+\[
+|m_k\cdot t| \le \frac{1-\cos(\pi/5)}{\sin(\pi/5)} = \tan\frac{\pi}{10} = \sqrt{1-\frac{2}{\sqrt{5}}}.
+\]
+Because the $600$-cell is vertex-transitive and its dual $120$-cell has $120$ regular dodecahedral facets, these $12$ inequalities cut out the complete Vorono\"i cell $V_I$ of $2I$ in projective Rodrigues coordinates (with $q'_0 = (1+\|t\|^2)^{-1/2} \ge (1+\gamma^2\tan^2(\pi/10))^{-1/2} > 0.92$, strictly bounded away from the $\theta=\pi$ singularity). By scaling \eqref{eq:D-def}, $V_I = \tan(\pi/10)\,D$. The $20$ vertices of unit-inradius $D$ consist of the $8$ cube vertices $\frac{\sqrt{1+\varphi^2}}{\varphi^2}(\pm 1,\pm 1,\pm 1)$ and the $12$ cyclic permutations of $\frac{\sqrt{1+\varphi^2}}{\varphi}(0,\pm 1,\pm\varphi^{-2})$, so $\max_{y\in D}|y_i| = \frac{\sqrt{1+\varphi^2}}{\varphi} = \sqrt{\frac{5-\sqrt{5}}{2}}$. Multiplying by $\tan(\pi/10) = \sqrt{\frac{5-2\sqrt{5}}{5}}$ yields
+\[
+\max_{t\in V_I}|t_i| = \sqrt{\frac{5-\sqrt{5}}{2}\cdot\frac{5-2\sqrt{5}}{5}} = \sqrt{\frac{7-3\sqrt{5}}{2}} = \frac{3-\sqrt{5}}{2} = \varphi^{-2}.
+\]
+Projecting $h\in 2I$ to $g_{\mathrm{rot}}\in I\subset\SO(3)$ and setting $g_2 := g_{\mathrm{rot}} g_s\in I_h$ satisfies $\det(g_1 g_2)=\det(g_1 g_s)=+1$ and $g_1 R g_2^T = R_1 g_{\mathrm{rot}}^T = R(t)$ with $t\in V_I$.
+\end{proof}
+
+% =============================================================================
+\section{Exact Rational Verification and Zero-FMA 6D \texttt{TM3} Certification}
+\label{sec:cert}
+% =============================================================================
+
+\subsection{Exact Rational Algebraic Certificates}
+
+Both certificates are stored as exact integer matrices scaled by $D_{\mathrm{den}}:=10^{13}$ in \path{proof_s28_s5/dod_s28_s5_cert.json} (Theorem~\ref{thm:dod-main}) and \path{proof_s22/dod_s22_cert.json} (Theorem~\ref{thm:dod-base}), paired with outward-rounded IEEE-754 interval headers \path{dod_s28_s5_cert.h} and \path{dod_s22_cert.h}. Standalone zero-dependency Python verifiers (\path{verify_exact_dod_s28_s5.py} and \path{verify_exact_dod_s22.py}, using \texttt{fractions.Fraction} exclusively) establish the following proposition with zero floating-point trust.
+
+\begin{proposition}[Exact rational algebraic and $\Q(\sqrt{5})$ header soundness]
+\label{prop:exact-certs}
+Define the exact rational constants $V_{\mathrm{hi}} := \frac{13875727571289}{2500000000000}$ (Lemma~\ref{lem:geom-qsqrt5}), $\pi_{\mathrm{lo}} := \frac{3141592653589793}{10^{15}} < \pi$, and $\pi^{3/2}_{\mathrm{lo}} := \frac{5568327996831707}{10^{15}}$ (satisfying $(\pi^{3/2}_{\mathrm{lo}})^2 < \pi_{\mathrm{lo}}^3$ in $\Q$). Then:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Main certificate (\textup{\path{dod_s28_s5_cert.json}}, $\varepsilon=1/500$):} All three rational matrices $W^{(0)}\in\Q^{9\times 9}$, $W^{(1)}\in\Q^{13\times 13}$, and $W^{(5)}\in\Q^{6\times 6}$ admit exact rational $LDL^T$ factorizations with all $28$ pivots strictly positive ($\min D^{(0)}\approx 1.11\times 10^{-13}$, $\min D^{(1)}\approx 1.16\times 10^{-13}$, $\min D^{(5)}\approx 7.08\times 10^{-14}$). By \eqref{eq:ce-exact-formula},
+\[
+\frac{\vol(D)\,f(0,I)}{\widehat{f}(0)} \le \mathrm{raw}_{\mathrm{hi},\Q} = 0.9685591377127\ldots \le 0.968559138,
+\]
+\[
+\frac{\vol(K_{1/500})\,f(0,I)}{\widehat{f}(0)} \le \mathrm{eff}_{\mathrm{hi},\Q} = 0.9743821229971\ldots \le 0.974382123.
+\]
+\item \textbf{Baseline certificate (\textup{\path{dod_s22_cert.json}}, $\varepsilon=3/2000$):} Both $W^{(0)}\in\Q^{9\times 9}$ and $W^{(1)}\in\Q^{13\times 13}$ admit exact rational $LDL^T$ factorizations with all $22$ pivots strictly positive ($\min D^{(0)}\approx 6.54\times 10^{-14}$, $\min D^{(1)}\approx 4.43\times 10^{-14}$). By \eqref{eq:ce-exact-formula},
+\[
+\frac{\vol(D)\,f(0,I)}{\widehat{f}(0)} \le \mathrm{raw}_{\mathrm{hi},\Q} = 0.9733459213721\ldots \le 0.973345922,
+\]
+\[
+\frac{\vol(K_{3/2000})\,f(0,I)}{\widehat{f}(0)} \le \mathrm{eff}_{\mathrm{hi},\Q} = 0.9777325513883\ldots \le 0.977732552.
+\]
+\item \textbf{Bit-for-bit Stein contraction and outward-rounded headers:} For both certificates, independent exact rational Stein contraction reproduces all $3$ nonzero $E$-groups ($c^{\mathrm{rad}}, c^{(I_6)}, c^{(6,6)}$) and all $12$ canonical Stein groups in $\mathcal{G}_{12}$ bit-for-bit, and every one of the $180$ polynomial coefficient intervals, $18$ normal-component intervals \texttt{M6\_IV[6][3]} (checked slot-by-slot in $\Q(\sqrt{5})$), \texttt{PHI\_IV}, \texttt{INV\_PHI\_IV}, \texttt{TAN\_PI10\_IV}, \texttt{A\_MAX\_HI}, \texttt{B\_MAX\_HI}, \texttt{T\_I\_HI}, and \texttt{DOD\_EPS\_CERT\_LO} $\le\varepsilon\le$ \texttt{DOD\_EPS\_CERT\_HI} satisfies strict outward enclosure in exact $\Q$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Analytic Inner Overlap and Sound Primal \texttt{TM1} Overlap Witness}
+
+\begin{lemma}[Analytic inner overlap and sound box overlap witness]
+\label{lem:overlap}
+Let $K_\varepsilon = (1+\varepsilon)D$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Analytic inner ball:} For every $(x,R)\in\R^3\times\SO(3)$ with $\|x\|_2 < 2(1+\varepsilon)$, the midpoint $y:=x/2$ satisfies $\|y\|_2 = \|R^T(y-x)\|_2 = \|x\|_2/2 < 1+\varepsilon$, so $|m_k\cdot y| < 1+\varepsilon$ and $|m_k\cdot R^T(y-x)| < 1+\varepsilon$ for all $k\in\{0,\dots,5\}$; hence $\Int(K_\varepsilon)\cap(x+R\Int(K_\varepsilon))\neq\emptyset$. In particular, overlap holds unconditionally for all $r < \frac{501}{250} = 2.004$ ($\varepsilon=1/500$) and all $r < \frac{2003}{1000} = 2.003$ ($\varepsilon=3/2000$).
+\item \textbf{Sound primal \textup{\texttt{TM1}} witness on 6D boxes:} Given any 6D box $B$ and arbitrary fixed vectors $y_m, z_m\in\R^3$, define the smooth map $y(x,R):=y_m + \frac{1}{2}((x-x_m)+(R-R_m)z_m)$ and $w(x,R):=R^T(y(x,R)-x)$. If first-order Taylor-model (\textup{\texttt{TM1}}) enclosures computed under \textup{\texttt{FE\_UPWARD}} directed rounding using outward-rounded intervals \textup{\texttt{M6\_IV[k]}} verify $\mathrm{abs\_upper}(m_k\cdot y(B)) < \mathrm{lim}$ and $\mathrm{abs\_upper}(m_k\cdot w(B)) < \mathrm{lim}$ for all $k\in\{0,\dots,5\}$, where $\mathrm{lim}:=\operatorname{add}_{\downarrow}(1.0,\varepsilon_{\mathrm{lo}}) \le 1+\varepsilon$ (with $\varepsilon_{\mathrm{lo}}:=\textup{\texttt{DOD\_EPS\_CERT\_LO}}$), then $y(x,R)\in\Int(K_\varepsilon)\cap(x+R\Int(K_\varepsilon))$ for \emph{every} $(x,R)\in B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows immediately from Cauchy--Schwarz ($|m_k\cdot v|\le\|m_k\|_2\|v\|_2=\|v\|_2$) since $B_1\subset D$. Part~(2) requires no trust in the heuristic subgradient solver that proposes $(y_m,z_m)$: once fixed, $(y_m,z_m)$ are treated as constants, the \texttt{TM1} enclosures of $m_k\cdot y(x,R)$ and $m_k\cdot w(x,R)$ strictly contain all point values over $(x,R)\in B$, and each check is tested fail-closed (\texttt{if (!(acc.abs\_upper() < lim)) return false;}) so \texttt{NaN} cannot trigger pruning. Since $\mathrm{lim}\le 1+\varepsilon$, every $(x,R)\in B$ has strictly overlapping dilated interiors $\Int(K_\varepsilon)$ and $x+R\Int(K_\varepsilon)$.
+\end{proof}
+
+\subsection{Zero-FMA \texttt{FE\_UPWARD} 6D \texttt{TM3} Certification Over \texorpdfstring{$[0,+\infty)$}{[0,+inf)}}
+
+It remains only to certify that on $[r_0,+\infty)\times\mathcal{C}_{I_h}\times V_I$ (with $r_0=2.0039 < 2.004$ for Theorem~\ref{thm:dod-main} and $r_0=2.0029 < 2.003$ for Theorem~\ref{thm:dod-base}), every point $(a,b,t_1,t_2,t_3,r)$ either satisfies $P(x,R)<0$ or admits an interior overlap witness for $K_\varepsilon$.
+
+The C++ certifiers \path{proof_s28_s5/certify_dod_s28_s5_tm3.cpp} and \path{proof_s22/certify_dod_s26_tm3.cpp} implement 5D-angular factored degree-$3$ Taylor models (\texttt{TM3}) \cite{MakinoBerz2003} on normalized box coordinates $u\in[-1,1]^6$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Strict hardware \texttt{FE\_UPWARD} and zero-FMA compilation:} Both binaries are compiled with \texttt{g++ -O2 -frounding-math -ffp-contract=off -fopenmp}, and disassembly via \texttt{objdump -d} verifies \textbf{$0$ FMA instructions}. Both \texttt{main()} and every OpenMP thread entry invoke \texttt{std::fesetround(FE\_UPWARD)} and assert \texttt{std::fegetround() == FE\_UPWARD} at runtime. All square roots lower to hardware \texttt{sqrtsd} (respecting \texttt{FE\_UPWARD}); \texttt{sqrt\_dn} additionally steps down $2$ ULPs via \texttt{std::nextafter}.
+\item \textbf{Higham directed-rounding enclosures and sound remainders:} Every \texttt{TM3} multiplication bounds rounding error strictly via Higham's $\gamma_k$ bounds \cite{Higham2002} and absorbs all error into the symmetric remainder interval $[r_{\mathrm{lo}},r_{\mathrm{hi}}]$. For each 1D radial degree-$22$ polynomial $g(x_5)$ expanded to order $3$, the Lagrange $4$th-order remainder $\frac{g^{(4)}(\xi)}{24}h^4 u^4$ ($u^4\in[0,1]$) is enclosed strictly via outward interval arithmetic. All reciprocal and inverse-square-root \texttt{TM3} / \texttt{TM1} maps use explicit analytic remainder derivatives ($\frac{35}{128}\xi^{-9/2}$ for $x^{-1/2}$, $\xi^{-5}$ for $x^{-1}$ in \texttt{TM3}; $\frac{3}{8}\xi^{-5/2}$ and $\xi^{-3}$ in \texttt{TM1}).
+\item \textbf{Exact compactification to $r=+\infty$:} On $r\ge 6.50$, the certifier substitutes $\tau:=1/r\in[0,\operatorname{div}_{\uparrow}(1,6.50)]$ and certifies $\tau^{22} P(\tau^{-1}\hat{u},R)<0$ on the closed interval down to exact $\tau=\texttt{0x0p+0}$ ($r=+\infty$), completely eliminating any asymptotic truncation gap.
+\item \textbf{Domain pruning (\texttt{dom}) and root partition:} A box is pruned as outside $\mathcal{C}_{I_h}\times V_I$ only when outward-rounded interval evaluation proves either $\varphi_{\mathrm{lo}} a_{\mathrm{lo}} + b_{\mathrm{lo}} > \varphi^{-1}_{\mathrm{hi}}$ or $|m_k\cdot t| > \tan(\pi/10)_{\mathrm{hi}}$ across the entire box. The bounding box $[0,A_{\max,\mathrm{hi}}]\times[0,B_{\max,\mathrm{hi}}]\times[-T_{I,\mathrm{hi}},T_{I,\mathrm{hi}}]^3$ is partitioned on an exact shared-endpoint grid ($N_A=3, N_B=4, N_T=4$), leaving exactly $576$ active root boxes per radial slab. Every run opens with a $2{,}000$-point randomized soundness audit ($1{,}000$ finite + $1{,}000$ \texttt{TAIL\_TAU}) confirming point-evaluation enclosure.
+\end{itemize}
+
+\paragraph{Complete zero-ULP-gap certification tables.}
+All slab endpoints are parsed outward via \texttt{parse\_dn} and \texttt{parse\_up} and logged in exact IEEE-754 hexadecimal (\texttt{\%a}). Tables~\ref{tab:s2b-slabs} and~\ref{tab:s2a-slabs} report the complete certified runs for Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. Standalone zero-dependency scripts (\path{verify_shards_dod_s28_s5.py} and \path{verify_shards_dod_s22.py}) verify in exact \texttt{fractions.Fraction} arithmetic that every consecutive pair of slabs overlaps ($\ge 0$) with zero ULP gaps across $[0,+\infty)$, that all $576/576$ roots passed on every slab with \texttt{uncert = 0}, and that all startup soundness audits passed. Combining Propositions~\ref{prop:se3-ce} and~\ref{prop:exact-certs}, Theorem~\ref{thm:spin5-kernel}, Lemmas~\ref{lem:geom-qsqrt5}, \ref{lem:fund-dom}, and~\ref{lem:overlap}, and the certified slab chains in Tables~\ref{tab:s2b-slabs} and~\ref{tab:s2a-slabs} completes the proofs of Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. \qed
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Complete gap-free partition of $[0,+\infty)$ proving Theorem~\ref{thm:dod-main} ($\phic(D)\le 0.974382123$, $\varepsilon=1/500$, $S_0{+}S_1{+}S_{5,\mathrm{rad}}$). All overlaps are verified $\ge 0$ in exact $\Q$ by \texttt{verify\_shards\_dod\_s28\_s5.py}. Leaf totals: $\texttt{neg}=79{,}677{,}864$, $\texttt{ov}=57{,}162{,}566$, $\texttt{skip}=13{,}208{,}722$, $\texttt{dom}=8{,}665{,}627$, $\texttt{uncert}=0$.}
+\label{tab:s2b-slabs}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cllccrrr@{}}
+\toprule
+Slab & Mode & Exact IEEE-754 hex interval (\texttt{\%a}) & Exact $\Q$ overlap & Roots & Certified B\&B nodes & $\max D$ & Wall (s) \\
+\midrule
+Inner & Analytic & $r < 501/250 = 2.004$ & --- & Analytic & --- & --- & $0.00$ \\
+0 & \texttt{SLAB} & \texttt{[0x1.007fcb923a29cp+1, 0x1.2666666666667p+1]} & $+1.000\times 10^{-4}$ & $576/576$ & $62{,}891{,}048$ & $42$ & $1{,}543.26$ \\
+1 & \texttt{SLAB} & \texttt{[0x1.2666666666666p+1, 0x1.399999999999ap+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $107{,}841{,}616$ & $42$ & $2{,}898.47$ \\
+2 & \texttt{SLAB} & \texttt{[0x1.3999999999999p+1, 0x1.4cccccccccccdp+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $873{,}083$ & $35$ & $27.84$ \\
+3 & \texttt{SLAB} & \texttt{[0x1.4ccccccccccccp+1, 0x1.999999999999ap+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $2{,}317{,}909$ & $19$ & $68.97$ \\
+4 & \texttt{SLAB} & \texttt{[0x1.9999999999999p+1, 0x1.d99999999999ap+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $23{,}486{,}889$ & $22$ & $696.94$ \\
+5 & \texttt{SLAB} & \texttt{[0x1.d999999999999p+1, 0x1.1333333333334p+2]} & $+4.441\times 10^{-16}$ & $576/576$ & $10{,}448{,}794$ & $24$ & $314.17$ \\
+6 & \texttt{SLAB} & \texttt{[0x1.1333333333333p+2, 0x1.4p+2]} & $+8.882\times 10^{-16}$ & $576/576$ & $37{,}065{,}417$ & $27$ & $1{,}104.00$ \\
+7 & \texttt{SLAB} & \texttt{[0x1.4p+2, 0x1.6333333333334p+2]} & $0$ & $576/576$ & $32{,}153{,}045$ & $28$ & $956.96$ \\
+8 & \texttt{SLAB} & \texttt{[0x1.6333333333333p+2, 0x1.ap+2]} & $+8.882\times 10^{-16}$ & $576/576$ & $4{,}280{,}433$ & $18$ & $127.27$ \\
+9 & \texttt{TAIL\_TAU} & \texttt{[0x0p+0, 0x1.3b13b13b13b14p-3]} & $+3.608\times 10^{-16}$ & $576/576$ & $965{,}213$ & $16$ & $28.67$ \\
+\midrule
+\textbf{Total} & \textbf{10 slabs} & \textbf{Full $[0,+\infty)$ (zero ULP gaps)} & \textbf{All $\ge 0$} & $\mathbf{5{,}760}$ & $\mathbf{282{,}323{,}447}$ & $\mathbf{42}$ & $\mathbf{7{,}766.56}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Complete gap-free partition of $[0,+\infty)$ proving Theorem~\ref{thm:dod-base} ($\phic(D)\le 0.977732552$, $\varepsilon=3/2000$, $S_0{+}S_1$). All overlaps are verified $\ge 0$ in exact $\Q$ by \texttt{verify\_shards\_dod\_s22.py}. Leaf totals: $\texttt{neg}=64{,}993{,}993$, $\texttt{ov}=24{,}914{,}621$, $\texttt{skip}=4{,}192{,}790$, $\texttt{dom}=5{,}509{,}541$, $\texttt{uncert}=0$.}
+\label{tab:s2a-slabs}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cllccrrr@{}}
+\toprule
+Slab & Mode & Exact IEEE-754 hex interval (\texttt{\%a}) & Exact $\Q$ overlap & Roots & Certified B\&B nodes & $\max D$ & Wall (s) \\
+\midrule
+Inner & Analytic & $r < 2003/1000 = 2.003$ & --- & Analytic & --- & --- & $0.00$ \\
+0 & \texttt{SLAB} & \texttt{[0x1.005f06f694467p+1, 0x1.2666666666667p+1]} & $+1.000\times 10^{-4}$ & $576/576$ & $53{,}045{,}508$ & $45$ & $1{,}370.66$ \\
+1 & \texttt{SLAB} & \texttt{[0x1.2666666666666p+1, 0x1.399999999999ap+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $26{,}318{,}526$ & $41$ & $637.08$ \\
+2 & \texttt{SLAB} & \texttt{[0x1.3999999999999p+1, 0x1.4cccccccccccdp+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $5{,}790{,}294$ & $44$ & $221.39$ \\
+3 & \texttt{SLAB} & \texttt{[0x1.4ccccccccccccp+1, 0x1.999999999999ap+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $6{,}602{,}699$ & $22$ & $197.66$ \\
+4 & \texttt{SLAB} & \texttt{[0x1.9999999999999p+1, 0x1.d99999999999ap+1]} & $+4.441\times 10^{-16}$ & $576/576$ & $24{,}574{,}241$ & $21$ & $733.35$ \\
+5 & \texttt{SLAB} & \texttt{[0x1.d999999999999p+1, 0x1.1333333333334p+2]} & $+4.441\times 10^{-16}$ & $576/576$ & $19{,}733{,}557$ & $24$ & $590.45$ \\
+6 & \texttt{SLAB} & \texttt{[0x1.1333333333333p+2, 0x1.4p+2]} & $+8.882\times 10^{-16}$ & $576/576$ & $37{,}529{,}676$ & $22$ & $1{,}118.77$ \\
+7 & \texttt{SLAB} & \texttt{[0x1.4p+2, 0x1.ap+2]} & $0$ & $576/576$ & $4{,}170{,}626$ & $18$ & $124.74$ \\
+8 & \texttt{TAIL\_TAU} & \texttt{[0x0p+0, 0x1.3b13b13b13b14p-3]} & $+3.608\times 10^{-16}$ & $576/576$ & $7{,}540{,}906$ & $16$ & $225.34$ \\
+\midrule
+\textbf{Total} & \textbf{9 slabs} & \textbf{Full $[0,+\infty)$ (zero ULP gaps)} & \textbf{All $\ge 0$} & $\mathbf{5{,}184}$ & $\mathbf{185{,}306{,}033}$ & $\mathbf{45}$ & $\mathbf{5{,}219.44}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =============================================================================
+\section{Discussion: Higher-Degree Potential and the Two-Point Boundary on Regular Icosahedra}
+\label{sec:discussion}
+% =============================================================================
+
+Figure~\ref{fig:dod-landscape} places Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base} alongside the Betke--Henk lattice lower bound, Torquato--Jiao's inscribed-sphere ceiling, and our numerical higher-degree $\SE(3)$ experiments.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[scale=1.0, font=\small]
+  % Density axis from 0.90 to 0.99
+  \draw[-{Latex[length=2.5mm]}, thick] (0,0) -- (13.6,0) node[right] {$\phic(D)$};
+  \foreach \x/\lab in {0/0.90, 2.8/0.92, 5.6/0.94, 8.4/0.96, 11.2/0.98, 12.6/0.99} {
+    \draw (\x,0.08) -- (\x,-0.08) node[below] {$\lab$};
+  }
+
+  % Betke-Henk lower bound: 0.904508 -> x = 0.004508 * 140 = 0.631
+  \draw[blue!70!black, very thick] (0.631,0.15) -- (0.631,1.65);
+  \node[blue!70!black, align=center, font=\scriptsize, anchor=south] at (0.631,1.70) {\textbf{Betke--Henk (2000)}\\$(5+\sqrt{5})/8 \approx 0.9045$};
+
+  % Numerical S0+S1+S5+S6: 0.937249 -> x = 0.037249 * 140 = 5.215
+  \draw[gray!75!black, dashed, thick] (5.215,0.15) -- (5.215,1.55);
+  \node[gray!60!black, align=center, font=\scriptsize, anchor=south] at (5.215,1.60) {Uncertified SDP\\$S_0{+}S_1{+}S_5{+}S_6$ ($\approx 0.937$)};
+
+  % Theorem 1: 0.974382 -> x = 0.074382 * 140 = 10.413
+  \fill[teal!70!black] (10.413,1.00) circle (3.0pt);
+  \draw[teal!70!black, thick] (10.413,0.15) -- (10.413,1.70);
+  \node[teal!70!black, align=center, font=\scriptsize, anchor=south east, xshift=14pt] at (10.413,1.74) {\textbf{Theorem~\ref{thm:dod-main}}\\$\mathbf{0.974382123}$};
+
+  % Theorem 2: 0.977733 -> x = 0.077733 * 140 = 10.883 (clean callout to left, zero axis overlap)
+  \fill[orange!80!black] (10.883,0.52) circle (2.6pt);
+  \draw[orange!80!black, thin] (10.883,0.52) -- (9.75,0.52);
+  \node[orange!80!black, align=right, font=\scriptsize, anchor=east] at (9.72,0.52) {Thm.~\ref{thm:dod-base} ($0.977733$)};
+
+  % Torquato-Jiao: 0.981162 -> x = 0.081162 * 140 = 11.363
+  \fill[red!70!black] (11.363,1.00) circle (2.8pt);
+  \draw[red!70!black, thick] (11.363,0.15) -- (11.363,1.70);
+  \node[red!70!black, align=center, font=\scriptsize, anchor=south west, xshift=-10pt] at (11.363,1.74) {Torquato--Jiao (2009)\\$0.981162106$};
+
+  % Improvement arrow from TJ to Thm 1
+  \draw[-{Latex[length=2.2mm]}, teal!70!black, very thick] (11.28,1.00) -- (10.50,1.00);
+\end{tikzpicture}}
+\caption{Congruent packing density bounds for the regular dodecahedron $D\subset\R^3$. Theorem~\ref{thm:dod-main} ($\phic(D)\le 0.974382123$) and Theorem~\ref{thm:dod-base} ($\phic(D)\le 0.977732552$) strictly improve the 2009 inscribed-sphere ceiling $0.981162106$, while higher-degree uncertified $S_0{+}S_1{+}S_5{+}S_6$ SDPs indicate further room down to $\approx 0.937$.}
+\label{fig:dod-landscape}
+\end{figure}
+
+\paragraph{Higher-degree potential on regular dodecahedra.}
+In exploratory numerical semidefinite programming over $\SE(3)$, enlarging the $I_h$-covariant basis to full non-Stein degree-$14/15$ blocks with both spin-$5$ and spin-$6$ ($S_0(14)+S_1(15)+S_5(5)+S_6(6)$, $888$ PSD variables) achieves an uncertified numerical bound $\mathrm{raw}\approx 0.936687$ ($\mathrm{eff}\approx 0.937249$ at $\varepsilon=2\times 10^{-4}$), closing more than half of the gap to Betke and Henk's $(5+\sqrt{5})/8$. Even within the pure-$\Q$ Stein-separable $S_0+S_1$ family, allowing angular degree $m\le 10$ (including $I_{10}$ and $\nabla I_{10}$) lowers the exact rational bound to $\mathrm{raw}\le 0.964366671$ ($\mathrm{eff}\le 0.970745504$). However, raising $m$ from $6$ to $10$ expands the folded representation from $14$ to $61$ angular groups and amplifies $\ell_1$ polynomial cancellation at mid-range radii by four orders of magnitude, making IEEE-754 double-precision \texttt{TM3} certification substantially more expensive without ball arithmetic (e.g.\ Arb) or higher-order Taylor models. Theorem~\ref{thm:spin5-kernel} circumvents this bottleneck: the radial spin-$5$ block stays strictly within $m\le 6$ and $14$ angular groups, delivering a clean double-precision proof in $2.16$ hours on $4$ CPU cores.
+
+\paragraph{The two-point $\SE(3)$ Cohn--Elkies boundary on regular icosahedra.}
+It is instructive to contrast the regular dodecahedron $D$ with its dual, the regular icosahedron $I$ (sharing the identical symmetry group $I_h=H_3$ and circumradius ratio $\gamma=\sqrt{15-6\sqrt{5}}\approx 1.258409$). Because $I$ has twenty smaller triangular faces, it is significantly closer to its inscribed ball: $\vol(I)/\vol(B_1)\approx 1.206567$ versus $\vol(D)/\vol(B_1)\approx 1.325034$. Consequently, Torquato and Jiao's inscribed-sphere bound imports Hales's Kepler constant to give
+\[
+\phic(I) \le \frac{\vol(I)}{\vol(B_1)}\frac{\pi}{\sqrt{18}} = 0.8934393429\ldots
+\]
+(printed as $0.893417$ in \cite[Table~3]{TorquatoJiao2009Nature} due to intermediate decimal rounding). By contrast, our numerical two-point $\SE(3)$ Cohn--Elkies SDPs for congruent icosahedra---even up to degree $18/19$ ($S_0(18)+S_1(19)$, $1{,}756$ PSD variables, as well as testing $S_2,S_3,S_4,S_5,S_6$)---plateau at $\mathrm{raw}\approx 0.895282$, roughly $+0.0018$ above $0.893439$. Although icosahedral harmonics cut $0.0455$ off the pure-radial sphere-LP baseline ($0.940817\to 0.895282$), Hales's Kepler constant ($0.740480$) is $5.04\%$ tighter than the two-point Cohn--Elkies sphere infimum ($0.779747$), leaving the two-point $\SE(3)$ linear program slightly shy of the Kepler-imported bound on $I$. Improving $\phic(I)$ below $0.893439$ (and pushing $\phic(D)$ toward $(5+\sqrt{5})/8$) therefore points naturally to combining $\SE(3)$ harmonic analysis with three-point or local Vorono\"i-cell density inequalities.
+
+% =============================================================================
+\appendix
+\section{Reproducibility, Directed Rounding, and Artifact Manifest}
+\label{app:repro}
+% =============================================================================
+
+All exact rational certificates, zero-dependency Python verifiers, zero-FMA \texttt{FE\_UPWARD} C++ checkers, and verbatim slab logs are packaged in two self-contained directories with complete \texttt{SHA256SUMS.txt} manifests:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \path{proof_s28_s5/} (Theorem~\ref{thm:dod-main}, $\phic(D)\le 0.974382123$, $\varepsilon=1/500$): certificate files \path{dod_s28_s5_cert.json} and \path{dod_s28_s5_cert.h}, Python verifiers \path{verify_exact_dod_s28_s5.py} and \path{verify_shards_dod_s28_s5.py}, C++ certifier \path{certify_dod_s28_s5_tm3.cpp}, replay script \path{run_all_slabs_dod_s28_s5.sh}, and certified logs \path{logs/slab_{0..9}.log} and \path{logs/SLAB_SUMMARY.log}.
+\item \path{proof_s22/} (Theorem~\ref{thm:dod-base}, $\phic(D)\le 0.977732552$, $\varepsilon=3/2000$): certificate files \path{dod_s22_cert.json} and \path{dod_s22_cert.h}, Python verifiers \path{verify_exact_dod_s22.py} and \path{verify_shards_dod_s22.py}, C++ certifier \path{certify_dod_s26_tm3.cpp}, replay script \path{run_all_slabs_dod_s22.sh}, and certified logs \path{logs/slab_{0..8}.log} and \path{logs/SLAB_SUMMARY.log}. (Note: the generator header comment on line~3 of \path{dod_s22_cert.h} prints round-to-nearest digits, whereas \path{verify_exact_dod_s22.py} strictly certifies the exact rational outward ceilings $\mathrm{raw}\le 0.973345922$ and $\mathrm{eff}\le 0.977732552$.)
+\end{itemize}
+
+\paragraph{Quick verification commands.}
+Using only Python~3 (standard library), \texttt{g++} (with OpenMP), and \texttt{objdump}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Checksums:} \texttt{sha256sum -c SHA256SUMS.txt} from the package root (and inside each proof directory).
+\item \textbf{Exact rational algebraic and slab-chain verification ($<5\text{ s}$ total):}
+\begin{verbatim}
+python3 -I proof_s28_s5/verify_exact_dod_s28_s5.py
+python3 -I proof_s28_s5/verify_shards_dod_s28_s5.py
+python3 -I proof_s22/verify_exact_dod_s22.py
+python3 -I proof_s22/verify_shards_dod_s22.py
+\end{verbatim}
+\item \textbf{Zero-FMA C++ build, disassembly audit, and infinite-tail replay ($\approx 29\text{ s}$ on 4 cores):}
+\begin{verbatim}
+g++ -O2 -frounding-math -ffp-contract=off -fopenmp \
+    proof_s28_s5/certify_dod_s28_s5_tm3.cpp -o certify_dod_s28_s5_tm3
+objdump -d certify_dod_s28_s5_tm3 \
+    | grep -iE 'v?fm(add|sub|nadd|nsub)'   # must return 0 hits
+./certify_dod_s28_s5_tm3 --tail 6.50
+\end{verbatim}
+Full end-to-end replays of all $10$ slabs ($7{,}766.56\text{ s}$ on $4$ cores) or all $9$ baseline slabs ($5{,}219.44\text{ s}$ on $4$ cores) are automated by \path{proof_s28_s5/run_all_slabs_dod_s28_s5.sh} and \path{proof_s22/run_all_slabs_dod_s22.sh}.
+\end{enumerate}
+
+% =============================================================================
+\begin{thebibliography}{99}
+\small
+\bibitem{BetkeHenk2000}
+U.~Betke and M.~Henk, \emph{Densest lattice packings of $3$-polytopes}, Comput.\ Geom.\ \textbf{16} (2000), 157--186.
+
+\bibitem{CEG2010}
+E.~R.~Chen, M.~Engel, and S.~C.~Glotzer, \emph{Dense crystalline dimer packings of regular tetrahedra}, Discrete Comput.\ Geom.\ \textbf{44} (2010), 253--280.
+
+\bibitem{CohnElkies2003}
+H.~Cohn and N.~Elkies, \emph{New upper bounds on sphere packings~I}, Ann.\ of Math.\ (2) \textbf{157} (2003), 689--714.
+
+\bibitem{dOV2018}
+F.~M.~de~Oliveira~Filho and F.~Vallentin, \emph{Computing upper bounds for packing densities of congruent copies of a convex body}, in \emph{New Trends in Intuitive Geometry}, Bolyai Soc.\ Math.\ Stud.\ \textbf{27}, Springer, 2018, pp.~155--188 (\texttt{arXiv:1308.4893}).
+
+\bibitem{Dostert2017}
+M.~Dostert, \emph{New upper bounds for the density of translative packings of three-dimensional convex bodies}, Ph.D.\ thesis, Universit\"at zu K\"oln, 2017.
+
+\bibitem{DGOV2017}
+M.~Dostert, C.~Guzm\'an, F.~M.~de~Oliveira~Filho, and F.~Vallentin, \emph{New upper bounds for the density of translative packings of three-dimensional convex bodies with tetrahedral symmetry}, Discrete Comput.\ Geom.\ \textbf{58} (2017), 449--481 (\texttt{arXiv:1510.02331}).
+
+\bibitem{GEK2011}
+S.~Gravel, V.~Elser, and Y.~Kallus, \emph{Upper bound on the packing density of regular tetrahedra and octahedra}, Discrete Comput.\ Geom.\ \textbf{46} (2011), 799--818 (\texttt{arXiv:1008.2830}).
+
+\bibitem{Hales2005}
+T.~C.~Hales, \emph{A proof of the Kepler conjecture}, Ann.\ of Math.\ (2) \textbf{162} (2005), 1065--1185.
+
+\bibitem{Hales2017}
+T.~C.~Hales et al., \emph{A formal proof of the Kepler conjecture}, Forum Math.\ Pi \textbf{5} (2017), e2.
+
+\bibitem{Higham2002}
+N.~J.~Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed., SIAM, Philadelphia, 2002.
+
+\bibitem{Hilbert1900}
+D.~Hilbert, \emph{Mathematische Probleme}, Nachr.\ K\"onigl.\ Ges.\ Wiss.\ G\"ottingen (1900), 253--297.
+
+\bibitem{MakinoBerz2003}
+K.~Makino and M.~Berz, \emph{Taylor models and other validated functional inclusion methods}, Int.\ J.\ Pure Appl.\ Math.\ \textbf{4} (2003), 379--456.
+
+\bibitem{Minkowski1904}
+H.~Minkowski, \emph{Dichteste gitterf\"ormige Lagerung kongruenter K\"orper}, Nachr.\ K\"onigl.\ Ges.\ Wiss.\ G\"ottingen (1904), 311--355.
+
+\bibitem{Putz2016}
+A.~P\"utz, \emph{Translative packings of convex bodies and finite reflection groups}, Master's thesis, Universit\"at zu K\"oln, 2016.
+
+\bibitem{Stein1972}
+C.~Stein, \emph{A bound for the error in the normal approximation to the distribution of a sum of dependent random variables}, Proc.\ Sixth Berkeley Symp.\ Math.\ Statist.\ Probab.\ \textbf{2} (1972), 583--602.
+
+\bibitem{TorquatoJiao2009Nature}
+S.~Torquato and Y.~Jiao, \emph{Dense packings of the Platonic and Archimedean solids}, Nature \textbf{460} (2009), 876--879.
+
+\bibitem{TorquatoJiao2009PRE}
+S.~Torquato and Y.~Jiao, \emph{Dense packings of polyhedra: Platonic and Archimedean solids}, Phys.\ Rev.\ E \textbf{80} (2009), 041104 (\texttt{arXiv:0909.0940}).
+
+\bibitem{Xiang2026Platonic}
+C.~Xiang, \emph{Certified upper bounds for congruent packings of regular octahedra and regular tetrahedra in $\R^3$}, preprint \texttt{aiXiv:2612.03868} (2026); software and certificates v1.0.0 at \url{https://github.com/xccElephant/platonic-packing-bounds}, Zenodo DOI \href{https://doi.org/10.5281/zenodo.25102290}{\texttt{10.5281/zenodo.25102290}}.
+\end{thebibliography}
+
+\end{document}

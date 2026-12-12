@@ -1,0 +1,3 @@
+SOUNDNESS AUDIT PASS (1000 finite + 1000 TAIL_TAU = 2000 randomized 6D points across C_{Ih} x V_I verified inside [lb, ub]!)
+COVERED_R_HEX=[0x1.2666666666666p+1, 0x1.399999999999ap+1] (dec=[2.300000000, 2.450000001])
+SLAB [2.300000, 2.450001] (576/576 roots, shard 0/1, 4 threads): wall=2898.467s (est_full=2898.47s) | nodes=107841616 (37207/s) maxD=42 | neg=15662509 ov=36852714 skip=9200424 dom=2813474 uncert=0 -> PASS

@@ -1,0 +1,17 @@
+=== EXACT RATIONAL ZERO-ULP-GAP SLAB CHAIN VERIFICATION ([0, +inf)) ===
+  Inner Analytic : [0, 2.004000000)  (exact Q: 501/250)
+  Slab 0 (SLAB    ): r in [2.003900000, 2.300000000] | hex=[0x1.007fcb923a29cp+1, 0x1.2666666666667p+1] | Q-overlap=+1.000e-04 | nodes=  62891048 | maxD=42 | wall=1543.26s -> PASS
+  Slab 1 (SLAB    ): r in [2.300000000, 2.450000000] | hex=[0x1.2666666666666p+1, 0x1.399999999999ap+1] | Q-overlap=+4.441e-16 | nodes= 107841616 | maxD=42 | wall=2898.47s -> PASS
+  Slab 2 (SLAB    ): r in [2.450000000, 2.600000000] | hex=[0x1.3999999999999p+1, 0x1.4cccccccccccdp+1] | Q-overlap=+4.441e-16 | nodes=    873083 | maxD=35 | wall=  27.84s -> PASS
+  Slab 3 (SLAB    ): r in [2.600000000, 3.200000000] | hex=[0x1.4ccccccccccccp+1, 0x1.999999999999ap+1] | Q-overlap=+4.441e-16 | nodes=   2317909 | maxD=19 | wall=  68.97s -> PASS
+  Slab 4 (SLAB    ): r in [3.200000000, 3.700000000] | hex=[0x1.9999999999999p+1, 0x1.d99999999999ap+1] | Q-overlap=+4.441e-16 | nodes=  23486889 | maxD=22 | wall= 696.94s -> PASS
+  Slab 5 (SLAB    ): r in [3.700000000, 4.300000000] | hex=[0x1.d999999999999p+1, 0x1.1333333333334p+2] | Q-overlap=+4.441e-16 | nodes=  10448794 | maxD=24 | wall= 314.17s -> PASS
+  Slab 6 (SLAB    ): r in [4.300000000, 5.000000000] | hex=[0x1.1333333333333p+2, 0x1.4p+2] | Q-overlap=+8.882e-16 | nodes=  37065417 | maxD=27 | wall=1104.00s -> PASS
+  Slab 7 (SLAB    ): r in [5.000000000, 5.550000000] | hex=[0x1.4p+2, 0x1.6333333333334p+2] | Q-overlap=+0.000e+00 | nodes=  32153045 | maxD=28 | wall= 956.96s -> PASS
+  Slab 8 (SLAB    ): r in [5.550000000, 6.500000000] | hex=[0x1.6333333333333p+2, 0x1.ap+2] | Q-overlap=+8.882e-16 | nodes=   4280433 | maxD=18 | wall= 127.27s -> PASS
+  Slab 9 (TAIL_TAU): r in [6.500000000,        +inf] | hex=[0x0p+0, 0x1.3b13b13b13b14p-3] | Q-overlap=+3.608e-16 | nodes=    965213 | maxD=16 | wall=  28.67s -> PASS
+
+[ALL 10/10 SLABS PASS] ZERO ULP GAPS ON [0, +inf) x C_{Ih} x V_I (7,200x exact fundamental domain)!
+  Total certified B&B nodes : 282,323,447 (maxD=42 < 56, uncert=0)
+  Leaf breakdown            : neg=79,677,864, ov=57,162,566, skip=13,208,722, dom=8,665,627
+  Total wall time (4 cores) : 7766.56s (129.44 min)

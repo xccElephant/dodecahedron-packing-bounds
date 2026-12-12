@@ -1,0 +1,45 @@
+name: Verify Certificates, Checksums, and Zero-FMA C++ Checkers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifests (root and both proof directories)
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          (cd proof_s28_s5 && sha256sum -c SHA256SUMS.txt)
+          (cd proof_s22 && sha256sum -c SHA256SUMS.txt)
+
+      - name: Run zero-dependency exact rational & slab-chain Python verifiers
+        run: |
+          python3 -I proof_s28_s5/verify_exact_dod_s28_s5.py
+          python3 -I proof_s28_s5/verify_shards_dod_s28_s5.py
+          python3 -I proof_s22/verify_exact_dod_s22.py
+          python3 -I proof_s22/verify_shards_dod_s22.py
+
+      - name: Compile both C++ FE_UPWARD TM3 certifiers and assert 0 FMA instructions
+        run: |
+          g++ -O2 -frounding-math -ffp-contract=off -fopenmp \
+              proof_s28_s5/certify_dod_s28_s5_tm3.cpp -o proof_s28_s5/certify_dod_s28_s5_tm3
+          FMA_2B=$(objdump -d proof_s28_s5/certify_dod_s28_s5_tm3 | { grep -iE 'v?fm(add|sub|nadd|nsub)' || true; } | wc -l)
+          echo "proof_s28_s5 FMA count: $FMA_2B"
+          test "$FMA_2B" -eq 0
+
+          g++ -O2 -frounding-math -ffp-contract=off -fopenmp \
+              proof_s22/certify_dod_s26_tm3.cpp -o proof_s22/certify_dod_s22_tm3
+          FMA_2A=$(objdump -d proof_s22/certify_dod_s22_tm3 | { grep -iE 'v?fm(add|sub|nadd|nsub)' || true; } | wc -l)
+          echo "proof_s22 FMA count: $FMA_2A"
+          test "$FMA_2A" -eq 0
+
+      - name: Run certified infinite-tail slab smoke tests (2,000-pt audit + FE_UPWARD TM3)
+        run: |
+          ./proof_s28_s5/certify_dod_s28_s5_tm3 --tail 6.50
+          ./proof_s22/certify_dod_s22_tm3 --tail 6.50 --shard 0 8

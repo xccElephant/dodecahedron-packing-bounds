@@ -1,0 +1,16 @@
+=== EXACT RATIONAL ZERO-ULP-GAP SLAB CHAIN VERIFICATION ([0, +inf)) ===
+  Inner Analytic : [0, 2.003000000)  (exact Q: 2003/1000)
+  Slab 0 (SLAB    ): r in [2.002900000, 2.300000000] | hex=[0x1.005f06f694467p+1, 0x1.2666666666667p+1] | Q-overlap=+1.000e-04 | nodes=  53045508 | maxD=45 | wall=1370.66s -> PASS
+  Slab 1 (SLAB    ): r in [2.300000000, 2.450000000] | hex=[0x1.2666666666666p+1, 0x1.399999999999ap+1] | Q-overlap=+4.441e-16 | nodes=  26318526 | maxD=41 | wall= 637.08s -> PASS
+  Slab 2 (SLAB    ): r in [2.450000000, 2.600000000] | hex=[0x1.3999999999999p+1, 0x1.4cccccccccccdp+1] | Q-overlap=+4.441e-16 | nodes=   5790294 | maxD=44 | wall= 221.39s -> PASS
+  Slab 3 (SLAB    ): r in [2.600000000, 3.200000000] | hex=[0x1.4ccccccccccccp+1, 0x1.999999999999ap+1] | Q-overlap=+4.441e-16 | nodes=   6602699 | maxD=22 | wall= 197.66s -> PASS
+  Slab 4 (SLAB    ): r in [3.200000000, 3.700000000] | hex=[0x1.9999999999999p+1, 0x1.d99999999999ap+1] | Q-overlap=+4.441e-16 | nodes=  24574241 | maxD=21 | wall= 733.35s -> PASS
+  Slab 5 (SLAB    ): r in [3.700000000, 4.300000000] | hex=[0x1.d999999999999p+1, 0x1.1333333333334p+2] | Q-overlap=+4.441e-16 | nodes=  19733557 | maxD=24 | wall= 590.45s -> PASS
+  Slab 6 (SLAB    ): r in [4.300000000, 5.000000000] | hex=[0x1.1333333333333p+2, 0x1.4p+2] | Q-overlap=+8.882e-16 | nodes=  37529676 | maxD=22 | wall=1118.77s -> PASS
+  Slab 7 (SLAB    ): r in [5.000000000, 6.500000000] | hex=[0x1.4p+2, 0x1.ap+2] | Q-overlap=+0.000e+00 | nodes=   4170626 | maxD=18 | wall= 124.74s -> PASS
+  Slab 8 (TAIL_TAU): r in [6.500000000,        +inf] | hex=[0x0p+0, 0x1.3b13b13b13b14p-3] | Q-overlap=+3.608e-16 | nodes=   7540906 | maxD=16 | wall= 225.34s -> PASS
+
+[ALL 9/9 SLABS PASS] ZERO ULP GAPS ON [0, +inf) x C_{Ih} x V_I (7,200x exact fundamental domain)!
+  Total certified B&B nodes : 185,306,033 (maxD=45 < 56, uncert=0)
+  Leaf breakdown            : neg=64,993,993, ov=24,914,621, skip=4,192,790, dom=5,509,541
+  Total wall time (4 cores) : 5219.44s (86.99 min)

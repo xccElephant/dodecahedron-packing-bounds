@@ -1,0 +1,39 @@
+{
+  "title": "A Certified SE(3) Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in R^3",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Standalone preprint, exact rational certificates, zero-dependency Python verifiers, hardware FE_UPWARD directed-rounding C++ verifiers, and certified zero-ULP-gap slab logs establishing two independent certified upper bounds for arbitrary congruent packings of regular dodecahedra D in R^3 (Hilbert's 18th problem): (1) Main Theorem: phi_cong(D) <= 0.974382123 (raw <= 0.968559138, eps = 1/500, 282,323,447 certified 6D TM3 nodes across 10 slabs, 0 unresolved, 0 FMA instructions), enabled by an explicit pure-Q icosahedral (I_h = H_3) spin-5 harmonic reproducing kernel with zero non-l=5 leakage; and (2) Baseline Theorem: phi_cong(D) <= 0.977732552 (raw <= 0.973345922, eps = 3/2000, 185,306,033 certified 6D TM3 nodes across 9 slabs, 0 unresolved, 0 FMA instructions). Both strictly improve Torquato and Jiao's 17-year inscribed-sphere bound 0.981162106.",
+  "creators": [
+    {
+      "name": "Xiang, Chucheng",
+      "orcid": "0009-0000-3310-5528"
+    }
+  ],
+  "license": "MIT",
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "access_right": "open",
+  "keywords": [
+    "Hilbert's 18th problem",
+    "congruent packing density",
+    "regular dodecahedron",
+    "Cohn-Elkies bound",
+    "SE(3) harmonic analysis",
+    "icosahedral symmetry",
+    "Taylor models",
+    "directed rounding",
+    "computer-assisted proof"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xccElephant/dodecahedron-packing-bounds",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25102290",
+      "relation": "references",
+      "resource_type": "publication"
+    }
+  ]
+}
