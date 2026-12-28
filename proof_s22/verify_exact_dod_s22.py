@@ -3,6 +3,9 @@ Standalone Zero-Dependency Exact Rational & Q(sqrt(5)) Verifier
 (Python stdlib ONLY: fractions, json, math, random, re)
 for the Sealed Single-Alpha 14-Group (m <= 6) Stein-22 Regular Dodecahedron Certificate
 (dod_s22_cert.json & dod_s22_cert.h).
+
+All verification checks execute unconditionally (no Python `assert`), so the verifier
+cannot be weakened or bypassed under `python3 -O` / `python3 -OO`.
 """
 import fractions
 import json
@@ -13,6 +16,18 @@ import re
 
 F = fractions.Fraction
 DIR = os.path.dirname(os.path.abspath(__file__))
+
+EXPECTED_S0_SP = [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (0, 6), (1, 6), (2, 6)]
+EXPECTED_S1_SP = [
+    ("g", 0, 1), ("g", 1, 1), ("g", 2, 1), ("g", 3, 1), ("g", 4, 1), ("g", 5, 1),
+    ("eg1", 0, 6), ("eg1", 1, 6), ("eg1", 2, 6),
+    ("g", 0, 5), ("g", 1, 5), ("g", 2, 5), ("g", 3, 5),
+]
+
+
+def verify_check(cond, msg):
+    if not cond:
+        raise RuntimeError(f"VERIFICATION FAILURE: {msg}")
 
 
 def double_fact(n):
@@ -35,6 +50,10 @@ def add_d(d, k, v):
 
 def exact_rational_ldlt(M):
     n = len(M)
+    verify_check(n > 0 and all(len(row) == n for row in M), "matrix is not square/non-empty")
+    for i in range(n):
+        for j in range(i + 1, n):
+            verify_check(M[i][j] == M[j][i], f"matrix not symmetric at ({i},{j})")
     L = [[F(1 if i == j else 0) for j in range(n)] for i in range(n)]
     D = [F(0)] * n
     for j in range(n):
@@ -46,7 +65,10 @@ def exact_rational_ldlt(M):
             L[i][j] = (M[i][j] - sum(L[i][k] * L[j][k] * D[k] for k in range(j))) / D[j]
     for i in range(n):
         for j in range(n):
-            assert sum(L[i][k] * D[k] * L[j][k] for k in range(n)) == M[i][j]
+            verify_check(
+                sum(L[i][k] * D[k] * L[j][k] for k in range(n)) == M[i][j],
+                f"LDL^T reconstruction mismatch at ({i},{j})",
+            )
     return True, D
 
 
@@ -143,7 +165,7 @@ def eval_gram_from_stein(Tdict):
     acc = F(0)
     for (ks, p, q, d), c in Tdict.items():
         if ks == 0 and p == 0 and q == 0:
-            assert d % 2 == 0
+            verify_check(d % 2 == 0, f"odd Gram exponent d={d}")
             acc += c * (F(36) if d == 0 else (F(6) + F(30, 5 ** (d // 2))))
     return acc
 
@@ -233,23 +255,23 @@ def fold_ih_entry(Tdict):
     return out
 
 
-def assert_qsqrt5_encloses(lo_f, hi_f, a_q, b_q, is_sqrt=False):
+def verify_qsqrt5_encloses(lo_f, hi_f, a_q, b_q, is_sqrt=False):
     """Pure-integer exact check that lo_f <= target <= hi_f where target = a+b*sqrt(5) or sqrt(a+b*sqrt(5))."""
     lo = F(lo_f)
     hi = F(hi_f)
-    assert lo <= hi
+    verify_check(lo <= hi, f"inverted Q(sqrt(5)) interval [{lo}, {hi}]")
     if not is_sqrt:
         d_lo = lo - a_q
         d_hi = hi - a_q
         if b_q >= 0:
-            assert (d_lo <= 0) or (d_lo * d_lo <= 5 * b_q * b_q)
-            assert (d_hi >= 0) and (d_hi * d_hi >= 5 * b_q * b_q)
+            verify_check((d_lo <= 0) or (d_lo * d_lo <= 5 * b_q * b_q), f"Q(sqrt(5)) lower bound fails: {lo}")
+            verify_check((d_hi >= 0) and (d_hi * d_hi >= 5 * b_q * b_q), f"Q(sqrt(5)) upper bound fails: {hi}")
         else:
-            assert (d_lo <= 0) and (d_lo * d_lo >= 5 * b_q * b_q)
-            assert (d_hi >= 0) or (d_hi * d_hi <= 5 * b_q * b_q)
+            verify_check((d_lo <= 0) and (d_lo * d_lo >= 5 * b_q * b_q), f"Q(sqrt(5)) lower bound fails: {lo}")
+            verify_check((d_hi >= 0) or (d_hi * d_hi <= 5 * b_q * b_q), f"Q(sqrt(5)) upper bound fails: {hi}")
     else:
-        assert lo >= 0 and hi >= 0
-        assert_qsqrt5_encloses(lo * lo, hi * hi, a_q, b_q, is_sqrt=False)
+        verify_check(lo >= 0 and hi >= 0, f"negative sqrt enclosure [{lo}, {hi}]")
+        verify_qsqrt5_encloses(lo * lo, hi * hi, a_q, b_q, is_sqrt=False)
 
 
 def fmt_ceil_q(q, digits=9):
@@ -257,7 +279,7 @@ def fmt_ceil_q(q, digits=9):
     n = q.numerator * scale
     d = q.denominator
     c = (n + d - 1) // d if n >= 0 else -((-n) // d)
-    assert F(c, scale) >= q and F(c - 1, scale) < q
+    verify_check(F(c, scale) >= q and F(c - 1, scale) < q, "ceiling formatting invariant failed")
     whole, frac = divmod(c, scale)
     return f"{whole}.{frac:0{digits}d}"
 
@@ -269,19 +291,21 @@ def main():
         J = json.load(fp)
 
     DEN = int(J["DEN"])
+    verify_check(DEN > 0, f"invalid denominator DEN={DEN}")
     sa_Q = F(J["sa"])
     al_Q = F(J["al"])
     eps_Q = F(J["eps_cert"])
-    assert sa_Q == F(7, 8) and al_Q == F(49, 32)
+    verify_check(sa_Q == F(7, 8) and al_Q == F(49, 32), f"unexpected (sa, al)=({sa_Q}, {al_Q})")
+    verify_check(eps_Q == F(3, 2000), f"unexpected eps_cert={eps_Q} (expected 3/2000)")
     W0_Q = [[F(x, DEN) for x in row] for row in J["W0_int"]]
     W1_Q = [[F(x, DEN) for x in row] for row in J["W1_int"]]
     n0, n1 = len(W0_Q), len(W1_Q)
-    assert n0 == 9 and n1 == 13
+    verify_check(n0 == 9 and n1 == 13, f"unexpected block dims {(n0, n1)}")
 
     # 1. Exact rational LDL^T PSD
     ok0, D0 = exact_rational_ldlt(W0_Q)
     ok1, D1 = exact_rational_ldlt(W1_Q)
-    assert ok0 and ok1, "Exact rational LDL^T FAILED!"
+    verify_check(ok0 and ok1, "Exact rational LDL^T FAILED!")
     print(
         f"[PASS 1/6] Exact rational LDL^T PSD: "
         f"W0 (9/9 pivots > 0, min={float(min(D0)):.2e}), "
@@ -291,6 +315,8 @@ def main():
     # 2. Exact rational G0, G1, v0, Q(sqrt(5)) volume bound, and packing bound
     S0_sp = [tuple(x) for x in J["S0_sp"]]
     S1_sp = [tuple(x) for x in J["S1_sp"]]
+    verify_check(S0_sp == EXPECTED_S0_SP, "S0_sp basis mismatch")
+    verify_check(S1_sp == EXPECTED_S1_SP, "S1_sp basis mismatch")
     T0_Q = [[contract_ih_s0(S0_sp[i][0], S0_sp[i][1], S0_sp[j][0], S0_sp[j][1]) for j in range(n0)] for i in range(n0)]
     T1_Q = [[contract_ih_s1(S1_sp[i], S1_sp[j]) for j in range(n1)] for i in range(n1)]
     G0_Q = [[eval_gram_from_stein(T0_Q[i][j]) for j in range(n0)] for i in range(n0)]
@@ -299,20 +325,31 @@ def main():
 
     V_hi_Q = F(J["V_hi_Q"])
     diff_v = F(13000) - V_hi_Q * V_hi_Q
-    assert V_hi_Q > 0 and diff_v > 0 and (5 * 5800 * 5800 > diff_v * diff_v)
+    verify_check(
+        V_hi_Q > 0 and diff_v > 0 and (5 * 5800 * 5800 > diff_v * diff_v),
+        "V_hi_Q does not certify vol(D) < V_hi_Q in Q(sqrt(5))",
+    )
     pi_lo = F(3141592653589793, 10 ** 15)
     pi32_lo = F(J["pi32_lo_Q"])
-    assert pi32_lo > 0 and pi32_lo * pi32_lo < pi_lo * pi_lo * pi_lo
+    verify_check(
+        pi32_lo > 0 and pi32_lo * pi32_lo < pi_lo * pi_lo * pi_lo,
+        "pi32_lo_Q does not certify pi32_lo < pi^{3/2}",
+    )
 
     f0_num_Q = (
         sum(W0_Q[i][j] * G0_Q[i][j] for i in range(n0) for j in range(n0))
         + sum(W1_Q[i][j] * G1_Q[i][j] for i in range(n1) for j in range(n1))
     )
     lam_den_Q = sum(v0_Q[i] * W0_Q[i][j] * v0_Q[j] for i in range(n0) for j in range(n0))
+    verify_check(f0_num_Q > 0 and lam_den_Q > 0, "non-positive f0_num or lam_den")
     raw_hi_Q = V_hi_Q * (sa_Q ** 3) * f0_num_Q / (lam_den_Q * pi32_lo)
     eff_hi_Q = raw_hi_Q * ((1 + eps_Q) ** 3)
-    assert raw_hi_Q == F(J["raw_hi_Q"]) and eff_hi_Q == F(J["eff_hi_Q"])
-    assert eff_hi_Q < F(9811, 10000)
+    verify_check(
+        raw_hi_Q == F(J["raw_hi_Q"]) and eff_hi_Q == F(J["eff_hi_Q"]),
+        "JSON raw_hi_Q / eff_hi_Q mismatch",
+    )
+    verify_check(raw_hi_Q <= F(973345922, 10 ** 9), f"raw_hi_Q exceeds Theorem 2 target: {float(raw_hi_Q):.12f}")
+    verify_check(eff_hi_Q <= F(977732552, 10 ** 9), f"eff_hi_Q exceeds Theorem 2 target: {float(eff_hi_Q):.12f}")
     print(
         f"[PASS 2/6] Exact Q(sqrt(5)) volume + rational bound: "
         f"raw <= {fmt_ceil_q(raw_hi_Q, 9)}, eff (eps={eps_Q}) <= {fmt_ceil_q(eff_hi_Q, 9)} << 0.981162106 (TJ 2009)"
@@ -320,6 +357,7 @@ def main():
 
     # 3. Independent exact rational Stein contraction bit-for-bit check
     max_kt = int(J["max_kt"])
+    verify_check(max_kt == 11, f"unexpected max_kt={max_kt}")
     folded_Q = {}
     for i in range(n0):
         for j in range(n0):
@@ -340,46 +378,67 @@ def main():
     c_rad = ext_poly("RAD")
     a_I6 = ext_poly("AI6")
     p66 = ext_poly("P66")
-    assert all(x == 0 for x in ext_poly("BI10") + ext_poly("P610") + ext_poly("P1010"))
+    verify_check(
+        all(x == 0 for x in ext_poly("BI10") + ext_poly("P610") + ext_poly("P1010")),
+        "unexpected nonzero BI10/P610/P1010 group",
+    )
     s_groups = {}
     for (tg, kt), c in folded_Q.items():
         if isinstance(tg, tuple) and tg[0] == "S":
             s_groups.setdefault(tg[1:], {})[kt] = c
-    assert [str(c) for c in c_rad] == J["c_rad_Q"]
-    assert [str(c) for c in a_I6] == J["a_I6_Q"]
-    assert [str(c) for c in p66] == J["p66_Q"]
-    assert {
-        f"{a},{b},{d}": {str(kt): str(c) for kt, c in sorted(kd.items())}
-        for (a, b, d), kd in sorted(s_groups.items())
-    } == J["s_groups_Q"]
+    verify_check([str(c) for c in c_rad] == J["c_rad_Q"], "c_rad_Q mismatch")
+    verify_check([str(c) for c in a_I6] == J["a_I6_Q"], "a_I6_Q mismatch")
+    verify_check([str(c) for c in p66] == J["p66_Q"], "p66_Q mismatch")
+    verify_check(
+        {
+            f"{a},{b},{d}": {str(kt): str(c) for kt, c in sorted(kd.items())}
+            for (a, b, d), kd in sorted(s_groups.items())
+        } == J["s_groups_Q"],
+        "s_groups_Q mismatch",
+    )
     print(
         f"[PASS 3/6] Independent exact rational Stein contraction "
         f"matches JSON bit-for-bit (3 E-groups + {len(s_groups)} canonical S-groups)"
     )
 
     # 4. Outward-rounding soundness audit of every interval in dod_s22_cert.h
-    hdr = open(hdr_path).read()
+    with open(hdr_path) as fp:
+        hdr = fp.read()
+
+    def get_int(name):
+        m = re.search(rf"{name}\s*=\s*(\d+);", hdr)
+        verify_check(m is not None, f"missing integer constant {name} in header")
+        return int(m.group(1))
 
     def get_dbl(name):
-        return float(re.search(rf"{name}\s*=\s*([^;]+);", hdr).group(1))
+        m = re.search(rf"{name}\s*=\s*([^;]+);", hdr)
+        verify_check(m is not None, f"missing double constant {name} in header")
+        return float(m.group(1))
 
     def get_iv(name):
         m = re.search(rf"{name}\s*=\s*\{{([^,]+),\s*([^}}]+)\}};", hdr)
+        verify_check(m is not None, f"missing interval constant {name} in header")
         return float(m.group(1)), float(m.group(2))
 
-    assert F(get_dbl("DOD_SA")) == F(7, 8)
-    assert F(get_dbl("DOD_SA_SQ")) == F(49, 64)
-    assert F(get_dbl("DOD_EPS_CERT_LO")) <= eps_Q <= F(get_dbl("DOD_EPS_CERT_HI"))
-    assert_qsqrt5_encloses(*get_iv("PHI_IV"), F(1, 2), F(1, 2), is_sqrt=False)
-    assert_qsqrt5_encloses(*get_iv("INV_PHI_IV"), F(-1, 2), F(1, 2), is_sqrt=False)
-    assert_qsqrt5_encloses(*get_iv("TAN_PI10_IV"), F(1, 1), F(-2, 5), is_sqrt=True)
-    assert_qsqrt5_encloses(0.0, get_dbl("A_MAX_HI"), F(3, 2), F(-1, 2), is_sqrt=False)
-    assert_qsqrt5_encloses(0.0, get_dbl("B_MAX_HI"), F(-1, 2), F(1, 2), is_sqrt=False)
-    assert_qsqrt5_encloses(0.0, get_dbl("T_I_HI"), F(3, 2), F(-1, 2), is_sqrt=False)
+    verify_check(re.search(r"#define\s+DOD_MAX_ANG_P\s+6\b", hdr) is not None, "DOD_MAX_ANG_P != 6")
+    verify_check(get_int("MAX_KT") == max_kt, "header MAX_KT mismatch")
+    verify_check(F(get_dbl("DOD_SA")) == F(7, 8), "header DOD_SA mismatch")
+    verify_check(F(get_dbl("DOD_SA_SQ")) == F(49, 64), "header DOD_SA_SQ mismatch")
+    verify_check(
+        F(get_dbl("DOD_EPS_CERT_LO")) <= eps_Q <= F(get_dbl("DOD_EPS_CERT_HI")),
+        "header DOD_EPS_CERT interval does not enclose eps_cert",
+    )
+    verify_qsqrt5_encloses(*get_iv("PHI_IV"), F(1, 2), F(1, 2), is_sqrt=False)
+    verify_qsqrt5_encloses(*get_iv("INV_PHI_IV"), F(-1, 2), F(1, 2), is_sqrt=False)
+    verify_qsqrt5_encloses(*get_iv("TAN_PI10_IV"), F(1, 1), F(-2, 5), is_sqrt=True)
+    verify_qsqrt5_encloses(0.0, get_dbl("A_MAX_HI"), F(3, 2), F(-1, 2), is_sqrt=False)
+    verify_qsqrt5_encloses(0.0, get_dbl("B_MAX_HI"), F(-1, 2), F(1, 2), is_sqrt=False)
+    verify_qsqrt5_encloses(0.0, get_dbl("T_I_HI"), F(3, 2), F(-1, 2), is_sqrt=False)
 
     m_m6 = re.search(r"M6_IV\[6\]\[3\]\s*=\s*\{([^;]+)\};", hdr)
+    verify_check(m_m6 is not None, "missing M6_IV in header")
     m6_ivs = [(float(a), float(b)) for a, b in re.findall(r"\{([^,{]+),\s*([^}]+)\}", m_m6.group(1))]
-    assert len(m6_ivs) == 18
+    verify_check(len(m6_ivs) == 18, f"expected 18 M6_IV entries, got {len(m6_ivs)}")
     expected_m6_signs = [
         (0, -1, -2),
         (-1, -2, 0),
@@ -392,41 +451,52 @@ def main():
         for col_idx, tag in enumerate(pat):
             lo, hi = m6_ivs[3 * row_idx + col_idx]
             if tag == 0:
-                assert lo == 0.0 and hi == 0.0
+                verify_check(lo == 0.0 and hi == 0.0, f"M6_IV[{row_idx}][{col_idx}] expected zero")
             else:
                 if tag > 0:
-                    assert lo > 0.0
+                    verify_check(lo > 0.0, f"M6_IV[{row_idx}][{col_idx}] expected positive")
                     alo, ahi = lo, hi
                 else:
-                    assert hi < 0.0
+                    verify_check(hi < 0.0, f"M6_IV[{row_idx}][{col_idx}] expected negative")
                     alo, ahi = -hi, -lo
                 b_q = F(-1, 10) if abs(tag) == 1 else F(1, 10)
-                assert_qsqrt5_encloses(alo, ahi, F(1, 2), b_q, is_sqrt=True)
+                verify_qsqrt5_encloses(alo, ahi, F(1, 2), b_q, is_sqrt=True)
 
     def parse_iv_arr(name):
         m = re.search(rf"{name}\[[^\]]+\]\s*=\s*\{{([^;]+)\}};", hdr)
+        verify_check(m is not None, f"missing array {name} in header")
         return [(float(a), float(b)) for a, b in re.findall(r"\{([^,]+),\s*([^}]+)\}", m.group(1))]
 
     n_chk = 0
     for name, qlist in [("C_RAD", c_rad), ("C_AI6", a_I6), ("C_P66", p66)]:
         ivs = parse_iv_arr(name)
-        assert len(ivs) == len(qlist)
+        verify_check(len(ivs) == len(qlist), f"{name} length mismatch")
         for (lo, hi), q in zip(ivs, qlist):
-            assert F(lo) <= q <= F(hi)
+            verify_check(F(lo) <= q <= F(hi), f"{name} interval [{lo}, {hi}] does not enclose {q}")
             n_chk += 1
-    n_sg = 0
+    for zname in ("C_BI10", "C_P610", "C_P1010"):
+        ivs = parse_iv_arr(zname)
+        verify_check(len(ivs) == max_kt + 1, f"{zname} length mismatch")
+        for lo, hi in ivs:
+            verify_check(lo == 0.0 and hi == 0.0, f"{zname} contains nonzero interval [{lo}, {hi}]")
+
+    seen_sg = set()
     for m in re.finditer(r"\{(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*\{(\{[^;]+?\})\}\}", hdr):
         a_, b_, d_, is_pair = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
         min_kt_h, max_kt_h = int(m.group(5)), int(m.group(6))
-        assert (is_pair == 1) == (a_ != b_)
+        verify_check((is_pair == 1) == (a_ != b_), f"S-group {(a_, b_, d_)} is_pair flag mismatch")
+        verify_check((a_, b_, d_) not in seen_sg, f"duplicate S-group {(a_, b_, d_)} in header")
+        verify_check((a_, b_, d_) in s_groups, f"unexpected S-group {(a_, b_, d_)} in header")
+        seen_sg.add((a_, b_, d_))
         ivs = [(float(x), float(y)) for x, y in re.findall(r"\{([^,]+),\s*([^}]+)\}", m.group(7))]
+        verify_check(len(ivs) == max_kt + 1, f"S-group {(a_, b_, d_)} interval array length mismatch")
         kd = s_groups[(a_, b_, d_)]
-        assert min(kd.keys()) >= min_kt_h and max(kd.keys()) <= max_kt_h
+        verify_check(min(kd.keys()) >= min_kt_h and max(kd.keys()) <= max_kt_h, f"S-group {(a_, b_, d_)} kt range mismatch")
         for kt, (lo, hi) in enumerate(ivs):
-            assert F(lo) <= kd.get(kt, F(0)) <= F(hi)
+            verify_check(F(lo) <= kd.get(kt, F(0)) <= F(hi), f"S-group {(a_, b_, d_)} kt={kt} enclosure failed")
             n_chk += 1
-        n_sg += 1
-    assert n_sg == len(s_groups)
+    verify_check(seen_sg == set(s_groups.keys()), "header S-group set does not match exact Stein contraction")
+    verify_check(get_int("N_STEIN_GROUPS") == len(s_groups), "header N_STEIN_GROUPS mismatch")
     print(
         f"[PASS 4/6] Outward-rounding soundness verified on ALL {n_chk} poly intervals "
         f"+ 18 M6_IV + Q(sqrt(5)) domain constants in dod_s22_cert.h"
@@ -476,9 +546,9 @@ def main():
             if not any(max(abs(nxt[i][j] - m[i][j]) for i in range(3) for j in range(3)) < 1e-6 for m in IH):
                 IH.append(nxt)
                 q.append(nxt)
-    assert len(IH) == 120
+    verify_check(len(IH) == 120, f"expected |I_h|=120, got {len(IH)}")
     I60 = [m for m in IH if det3(m) > 0]
-    assert len(I60) == 60
+    verify_check(len(I60) == 60, f"expected |I|=60, got {len(I60)}")
     rng = random.Random(20261212)
     tan_hi = get_iv("TAN_PI10_IV")[1]
     t_box_hi = get_dbl("T_I_HI")
@@ -528,7 +598,7 @@ def main():
             ):
                 cov_R += 1
                 break
-    assert cov_u == 10000 and cov_R == 10000
+    verify_check(cov_u == 10000 and cov_R == 10000, f"covering audit failed: S^2={cov_u}, SO(3)={cov_R}")
     print(
         f"[PASS 6/6] Exact 7,200x (120x60) C_{{Ih}} x V_I covering verified: "
         f"S^2={cov_u}/10000 (100.00%), SO(3)={cov_R}/10000 (100.00%)"

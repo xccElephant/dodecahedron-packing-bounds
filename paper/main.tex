@@ -46,7 +46,7 @@
 \title{\textbf{A Certified \texorpdfstring{$\mathrm{SE}(3)$}{SE(3)} Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in \texorpdfstring{$\mathbb{R}^3$}{R3}}}
 
 \author{Chucheng Xiang\thanks{Email: \href{mailto:xcc2020@mail.ustc.edu.cn}{xcc2020@mail.ustc.edu.cn}; ORCID: \href{https://orcid.org/0009-0000-3310-5528}{0009-0000-3310-5528}.}}
-\date{December 12, 2026}
+\date{December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -558,14 +558,14 @@ It remains only to certify that on $[r_0,+\infty)\times\mathcal{C}_{I_h}\times V
 
 The C++ certifiers \path{proof_s28_s5/certify_dod_s28_s5_tm3.cpp} and \path{proof_s22/certify_dod_s26_tm3.cpp} implement 5D-angular factored degree-$3$ Taylor models (\texttt{TM3}) \cite{MakinoBerz2003} on normalized box coordinates $u\in[-1,1]^6$:
 \begin{itemize}[leftmargin=2em,itemsep=2pt]
-\item \textbf{Strict hardware \texttt{FE\_UPWARD} and zero-FMA compilation:} Both binaries are compiled with \texttt{g++ -O2 -frounding-math -ffp-contract=off -fopenmp}, and disassembly via \texttt{objdump -d} verifies \textbf{$0$ FMA instructions}. Both \texttt{main()} and every OpenMP thread entry invoke \texttt{std::fesetround(FE\_UPWARD)} and assert \texttt{std::fegetround() == FE\_UPWARD} at runtime. All square roots lower to hardware \texttt{sqrtsd} (respecting \texttt{FE\_UPWARD}); \texttt{sqrt\_dn} additionally steps down $2$ ULPs via \texttt{std::nextafter}.
+\item \textbf{Strict hardware \texttt{FE\_UPWARD} and zero-FMA compilation:} Both binaries are compiled with \texttt{g++ -O2 -frounding-math -ffp-contract=off -fopenmp} (and also tested under \texttt{-O3 -DNDEBUG}), and disassembly via \texttt{objdump -d} verifies \textbf{$0$ FMA instructions}. Both \texttt{main()} and every OpenMP thread entry invoke \texttt{std::fesetround(FE\_UPWARD)} and enforce \texttt{std::fegetround() == FE\_UPWARD} together with a live directed-rounding probe via unconditional runtime checks (no \texttt{<cassert>}/\texttt{assert}, so \texttt{-DNDEBUG} cannot strip them). All square roots lower to hardware \texttt{sqrtsd} (respecting \texttt{FE\_UPWARD}); \texttt{sqrt\_dn} additionally steps down $2$ ULPs via \texttt{std::nextafter} and is audited algebraically at startup.
 \item \textbf{Higham directed-rounding enclosures and sound remainders:} Every \texttt{TM3} multiplication bounds rounding error strictly via Higham's $\gamma_k$ bounds \cite{Higham2002} and absorbs all error into the symmetric remainder interval $[r_{\mathrm{lo}},r_{\mathrm{hi}}]$. For each 1D radial degree-$22$ polynomial $g(x_5)$ expanded to order $3$, the Lagrange $4$th-order remainder $\frac{g^{(4)}(\xi)}{24}h^4 u^4$ ($u^4\in[0,1]$) is enclosed strictly via outward interval arithmetic. All reciprocal and inverse-square-root \texttt{TM3} / \texttt{TM1} maps use explicit analytic remainder derivatives ($\frac{35}{128}\xi^{-9/2}$ for $x^{-1/2}$, $\xi^{-5}$ for $x^{-1}$ in \texttt{TM3}; $\frac{3}{8}\xi^{-5/2}$ and $\xi^{-3}$ in \texttt{TM1}).
 \item \textbf{Exact compactification to $r=+\infty$:} On $r\ge 6.50$, the certifier substitutes $\tau:=1/r\in[0,\operatorname{div}_{\uparrow}(1,6.50)]$ and certifies $\tau^{22} P(\tau^{-1}\hat{u},R)<0$ on the closed interval down to exact $\tau=\texttt{0x0p+0}$ ($r=+\infty$), completely eliminating any asymptotic truncation gap.
 \item \textbf{Domain pruning (\texttt{dom}) and root partition:} A box is pruned as outside $\mathcal{C}_{I_h}\times V_I$ only when outward-rounded interval evaluation proves either $\varphi_{\mathrm{lo}} a_{\mathrm{lo}} + b_{\mathrm{lo}} > \varphi^{-1}_{\mathrm{hi}}$ or $|m_k\cdot t| > \tan(\pi/10)_{\mathrm{hi}}$ across the entire box. The bounding box $[0,A_{\max,\mathrm{hi}}]\times[0,B_{\max,\mathrm{hi}}]\times[-T_{I,\mathrm{hi}},T_{I,\mathrm{hi}}]^3$ is partitioned on an exact shared-endpoint grid ($N_A=3, N_B=4, N_T=4$), leaving exactly $576$ active root boxes per radial slab. Every run opens with a $2{,}000$-point randomized soundness audit ($1{,}000$ finite + $1{,}000$ \texttt{TAIL\_TAU}) confirming point-evaluation enclosure.
 \end{itemize}
 
-\paragraph{Complete zero-ULP-gap certification tables.}
-All slab endpoints are parsed outward via \texttt{parse\_dn} and \texttt{parse\_up} and logged in exact IEEE-754 hexadecimal (\texttt{\%a}). Tables~\ref{tab:s2b-slabs} and~\ref{tab:s2a-slabs} report the complete certified runs for Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. Standalone zero-dependency scripts (\path{verify_shards_dod_s28_s5.py} and \path{verify_shards_dod_s22.py}) verify in exact \texttt{fractions.Fraction} arithmetic that every consecutive pair of slabs overlaps ($\ge 0$) with zero ULP gaps across $[0,+\infty)$, that all $576/576$ roots passed on every slab with \texttt{uncert = 0}, and that all startup soundness audits passed. Combining Propositions~\ref{prop:se3-ce} and~\ref{prop:exact-certs}, Theorem~\ref{thm:spin5-kernel}, Lemmas~\ref{lem:geom-qsqrt5}, \ref{lem:fund-dom}, and~\ref{lem:overlap}, and the certified slab chains in Tables~\ref{tab:s2b-slabs} and~\ref{tab:s2a-slabs} completes the proofs of Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. \qed
+\paragraph{Complete zero-ULP-gap certification tables and archived-log auditing.}
+All slab endpoints are parsed outward via \texttt{parse\_dn} and \texttt{parse\_up} and logged in exact IEEE-754 hexadecimal (\texttt{\%a}). Tables~\ref{tab:s2b-slabs} and~\ref{tab:s2a-slabs} report the complete certified runs for Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. Standalone zero-dependency log-consistency auditors (\path{verify_shards_dod_s28_s5.py} and \path{verify_shards_dod_s22.py}, with all checks unconditional so \texttt{python3 -O} cannot bypass them) verify in exact \texttt{fractions.Fraction} arithmetic that every consecutive pair of slabs overlaps ($\ge 0$) with zero ULP gaps across $[0,+\infty)$, independently recompute the $576$-box active root partition from the header geometry, check per-slab $4$-task-per-root binary-forest tree conservation ($\texttt{nodes}+4\cdot\texttt{roots}=2(\texttt{neg}+\texttt{ov}+\texttt{uncert})+\texttt{dom}$ and $0\le\texttt{skip}\le\texttt{nodes}-(\texttt{neg}+\texttt{ov}+\texttt{uncert})$), confirm \texttt{uncert = 0}, \texttt{status = PASS}, and startup $2{,}000$-point soundness audits, and validate SHA-256 digests of the C++ certifier sources, certificate files, and archived logs. This log-consistency audit is strictly separate from live C++ re-certification of the 6D slabs via \path{certify_dod_s28_s5_tm3.cpp} and \path{certify_dod_s26_tm3.cpp}. Combining Propositions~\ref{prop:se3-ce} and~\ref{prop:exact-certs}, Theorem~\ref{thm:spin5-kernel}, Lemmas~\ref{lem:geom-qsqrt5}, \ref{lem:fund-dom}, and~\ref{lem:overlap}, and the certified slab chains in Tables~\ref{tab:s2b-slabs} and~\ref{tab:s2a-slabs} completes the proofs of Theorems~\ref{thm:dod-main} and~\ref{thm:dod-base}. \qed
 
 \begin{table}[ht]
 \centering
@@ -689,20 +689,22 @@ All exact rational certificates, zero-dependency Python verifiers, zero-FMA \tex
 \begin{itemize}[leftmargin=2em,itemsep=2pt]
 \item \path{proof_s28_s5/} (Theorem~\ref{thm:dod-main}, $\phic(D)\le 0.974382123$, $\varepsilon=1/500$): certificate files \path{dod_s28_s5_cert.json} and \path{dod_s28_s5_cert.h}, Python verifiers \path{verify_exact_dod_s28_s5.py} and \path{verify_shards_dod_s28_s5.py}, C++ certifier \path{certify_dod_s28_s5_tm3.cpp}, replay script \path{run_all_slabs_dod_s28_s5.sh}, and certified logs \path{logs/slab_{0..9}.log} and \path{logs/SLAB_SUMMARY.log}.
 \item \path{proof_s22/} (Theorem~\ref{thm:dod-base}, $\phic(D)\le 0.977732552$, $\varepsilon=3/2000$): certificate files \path{dod_s22_cert.json} and \path{dod_s22_cert.h}, Python verifiers \path{verify_exact_dod_s22.py} and \path{verify_shards_dod_s22.py}, C++ certifier \path{certify_dod_s26_tm3.cpp}, replay script \path{run_all_slabs_dod_s22.sh}, and certified logs \path{logs/slab_{0..8}.log} and \path{logs/SLAB_SUMMARY.log}. (Note: the generator header comment on line~3 of \path{dod_s22_cert.h} prints round-to-nearest digits, whereas \path{verify_exact_dod_s22.py} strictly certifies the exact rational outward ceilings $\mathrm{raw}\le 0.973345922$ and $\mathrm{eff}\le 0.977732552$.)
+\item \path{verify_regressions.py}: standalone negative and optimization-flag regression suite testing both proofs under \texttt{python3 -I}, \texttt{python3 -I -O}, and \texttt{g++ -O3 -DNDEBUG} (verifying rejection of tampered node/leaf counts, incomplete root sets, ULP gaps, and modified sources).
 \end{itemize}
 
 \paragraph{Quick verification commands.}
 Using only Python~3 (standard library), \texttt{g++} (with OpenMP), and \texttt{objdump}:
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
 \item \textbf{Checksums:} \texttt{sha256sum -c SHA256SUMS.txt} from the package root (and inside each proof directory).
-\item \textbf{Exact rational algebraic and slab-chain verification ($<5\text{ s}$ total):}
+\item \textbf{Exact rational algebraic, archived log-consistency, and regression checks ($<15\text{ s}$ total):}
 \begin{verbatim}
 python3 -I proof_s28_s5/verify_exact_dod_s28_s5.py
 python3 -I proof_s28_s5/verify_shards_dod_s28_s5.py
 python3 -I proof_s22/verify_exact_dod_s22.py
 python3 -I proof_s22/verify_shards_dod_s22.py
+python3 -I verify_regressions.py
 \end{verbatim}
-\item \textbf{Zero-FMA C++ build, disassembly audit, and infinite-tail replay ($\approx 29\text{ s}$ on 4 cores):}
+\item \textbf{Live zero-FMA C++ build, disassembly audit, and infinite-tail re-certification ($\approx 29\text{ s}$ on 4 cores):}
 \begin{verbatim}
 g++ -O2 -frounding-math -ffp-contract=off -fopenmp \
     proof_s28_s5/certify_dod_s28_s5_tm3.cpp -o certify_dod_s28_s5_tm3

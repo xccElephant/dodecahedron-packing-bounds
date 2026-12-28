@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this preprint, exact rational certificates, or directed-rounding verifiers, please cite this work as below."
 type: software
 title: "A Certified SE(3) Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in R^3"
-version: 1.0.0
-date-released: 2026-12-12
+version: 1.1.0
+date-released: 2026-12-27
 license: MIT
 repository-code: "https://github.com/xccElephant/dodecahedron-packing-bounds"
 authors:

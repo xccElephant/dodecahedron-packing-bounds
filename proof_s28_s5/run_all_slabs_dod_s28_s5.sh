@@ -29,7 +29,7 @@ date -u
 "$BIN" 5.55 6.50       | tee logs/slab_8.log
 "$BIN" 5.00 5.55       | tee logs/slab_7.log
 
-echo "=== Verifying exact rational zero-ULP-gap slab chaining across [0, +inf) ==="
-python3 -I verify_shards_dod_s28_s5.py | tee logs/SLAB_SUMMARY.log
+echo "=== Verifying exact rational zero-ULP-gap slab chaining & tree conservation across [0, +inf) ==="
+python3 -I verify_shards_dod_s28_s5.py --fresh-replay | tee logs/SLAB_SUMMARY.log
 date -u
 echo "ALL_10_SLABS_COMPLETE_PASS"

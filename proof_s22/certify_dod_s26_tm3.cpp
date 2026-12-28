@@ -22,7 +22,6 @@
 #endif
 
 #include <atomic>
-#include <cassert>
 #include <cfenv>
 #include <cmath>
 #include <cstdio>
@@ -1013,6 +1012,14 @@ static bool run_soundness_audit_all() {
             if (tm) tested_tau++; else tested_fin++;
         }
     }
+    for (int i = 1; i <= 100; ++i) {
+        double a = 0.01 * i * i;
+        double d = sqrt_dn(a), u = sqrt_up(a);
+        if (!(d >= 0.0 && d <= u && mul_up(d, d) <= a && a <= mul_dn(u, u))) {
+            printf("AUDIT FAIL (sqrt): a=%.12e d=%.12e u=%.12e!\n", a, d, u);
+            return false;
+        }
+    }
     printf("SOUNDNESS AUDIT PASS (%d finite + %d TAIL_TAU = %d randomized 6D points across C_{Ih} x V_I verified inside [lb, ub]!)\n",
            tested_fin, tested_tau, tested_fin + tested_tau);
     std::fflush(stdout);
@@ -1126,18 +1133,57 @@ static void certify_box(const Box6& B, int depth) {
     certify_box(R, depth + 1);
 }
 
+static void verify_fail(const char* where, const char* msg) {
+    std::fprintf(stderr, "VERIFICATION FAILURE [%s]: %s\n", where, msg);
+    std::fflush(stderr);
+    std::_Exit(1);
+}
+
+static void require_fe_upward(const char* where) {
+    if (std::fesetround(FE_UPWARD) != 0 || std::fegetround() != FE_UPWARD) {
+        verify_fail(where, "failed to activate hardware FE_UPWARD rounding mode");
+    }
+    volatile double one = 1.0, three = 3.0, tiny = 1e-17;
+    double d_dn = div_dn(one, three), d_up = div_up(one, three);
+    double a_dn = add_dn(one, tiny), a_up = add_up(one, tiny);
+    if (!(d_dn < d_up && a_dn == 1.0 && a_up > 1.0)) {
+        verify_fail(where, "hardware FE_UPWARD directed-rounding self-test failed");
+    }
+}
+
 static double parse_dn(const char* s) {
-    int prev = std::fegetround(); std::fesetround(FE_DOWNWARD);
-    double v = std::strtod(s, nullptr); std::fesetround(prev); return v;
+    int prev = std::fegetround();
+    if (std::fesetround(FE_DOWNWARD) != 0 || std::fegetround() != FE_DOWNWARD) {
+        verify_fail("parse_dn", "failed to activate FE_DOWNWARD");
+    }
+    char* endp = nullptr;
+    double v = std::strtod(s, &endp);
+    if (std::fesetround(prev) != 0 || std::fegetround() != prev) {
+        verify_fail("parse_dn", "failed to restore rounding mode");
+    }
+    if (!s || endp == s || *endp != '\0' || !std::isfinite(v)) {
+        verify_fail("parse_dn", "invalid numeric endpoint");
+    }
+    return v;
 }
 static double parse_up(const char* s) {
-    int prev = std::fegetround(); std::fesetround(FE_UPWARD);
-    double v = std::strtod(s, nullptr); std::fesetround(prev); return v;
+    int prev = std::fegetround();
+    if (std::fesetround(FE_UPWARD) != 0 || std::fegetround() != FE_UPWARD) {
+        verify_fail("parse_up", "failed to activate FE_UPWARD");
+    }
+    char* endp = nullptr;
+    double v = std::strtod(s, &endp);
+    if (std::fesetround(prev) != 0 || std::fegetround() != prev) {
+        verify_fail("parse_up", "failed to restore rounding mode");
+    }
+    if (!s || endp == s || *endp != '\0' || !std::isfinite(v)) {
+        verify_fail("parse_up", "invalid numeric endpoint");
+    }
+    return v;
 }
 
 int main(int argc, char** argv) {
-    std::fesetround(FE_UPWARD);
-    assert(std::fegetround() == FE_UPWARD);
+    require_fe_upward("main");
     init_tables();
     init_m6_mid();
 
@@ -1177,6 +1223,10 @@ int main(int argc, char** argv) {
             else g_max_depth = std::atoi(argv[argi]);
             ++argi;
         }
+    }
+
+    if (shard_m < 1 || shard_k < 0 || shard_k >= shard_m) {
+        verify_fail("main", "invalid --shard parameters");
     }
 
     if (!run_soundness_audit_all()) return 2;
@@ -1231,8 +1281,7 @@ int main(int argc, char** argv) {
     double t0 = omp_get_wtime();
     #pragma omp parallel
     {
-        std::fesetround(FE_UPWARD);
-        assert(std::fegetround() == FE_UPWARD);
+        require_fe_upward("omp-worker");
         #pragma omp for schedule(dynamic, 1)
         for (int k=0; k<n_work; ++k) certify_box(work[k], 2);
     }
@@ -1250,5 +1299,5 @@ int main(int argc, char** argv) {
            mode_tag, d5_lo, d5_hi, run_n, total_roots, shard_k, shard_m, omp_get_max_threads(),
            dt, est, g_nodes.load(), g_nodes.load()/std::max(1e-6, dt), g_reached_depth.load(),
            g_neg.load(), g_ov.load(), g_skip.load(), g_dom.load(), g_uncert.load(), status);
-    return (capped || g_uncert.load() == 0) ? 0 : 1;
+    return (!capped && g_uncert.load() == 0) ? 0 : 1;
 }
